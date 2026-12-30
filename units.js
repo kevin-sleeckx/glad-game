@@ -757,3 +757,4 @@ function moveCrowd(b){
   $('crowdTrack').setAttribute('aria-valuenow',left)
 }
 unit(36,'Crowd favorites','The crowd follows big hits and skillful counters. Finish a victory with at least 75% support for 10 extra fame.',{page:'Arena'})
+unit(37,'Fight reports','See net rewards and combat stats at a glance. Expand the breakdown for every bonus.',{page:'Arena'})

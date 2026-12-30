@@ -288,3 +288,25 @@ dialog .choice a:hover{color:white}
 .crowdTrack:after{content:'';position:absolute;top:-2px;bottom:-2px;left:50%;border-left:1px solid #fff9}
 #fanFill{position:relative;border-radius:8px 0 0 8px;height:100%;background:linear-gradient(90deg,#ab7537,#f3cb7e);transition:width .34s ease-out}
 #fanFill:after{content:'';position:absolute;top:-1px;right:-4px;width:9px;height:9px;background:#fff2c9;transform:rotate(45deg);box-shadow:0 0 6px #160c08}
+.receipt{overflow:hidden;background:linear-gradient(110deg,#302619,#1c1813);border:1px solid #634a30;border-radius:7px;animation:appear .24s ease-out}
+.totals{display:flex;padding:13px 0}
+.totals>div{text-align:center;flex:1}
+.totals>div+div{border-left:1px solid #5b4933}
+.totals strong{display:flex;align-items:center;justify-content:center;gap:6px;font:22px/1.1 Georgia}
+.totals small{font-size:11px;letter-spacing:1px}
+.receipt details,.betResult,.receipt>p{margin:0 16px;padding:8px 0;border-top:1px solid var(--line);font:14px/1.35 Arial}
+.receipt details .row{padding-block:5px}
+.receipt summary{cursor:pointer;color:var(--gold);font-size:13px}
+.receipt details svg:not(.art),.betResult svg:not(.art){height:16px;width:16px}
+.betResult b{white-space:nowrap}
+.performance{background:#1c1916;padding-block:10px;border-radius:6px;border:1px solid var(--line)}
+.performance strong{font:16px Arial;color:var(--ink)}
+.performance svg:not(.art){width:16px;height:16px}
+.performance>div:nth-child(2) svg{color:var(--red)}
+@media(max-width:650px){
+ .totals{padding-block:9px}
+ .totals small{font-size:10px;margin-bottom:3px}
+ .totals strong{font-size:19px}
+ .performance strong{font-size:15px}
+ .receipt details,.betResult,.receipt>p{margin-inline:11px;font-size:13px}
+}

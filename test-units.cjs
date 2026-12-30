@@ -16,7 +16,7 @@ function load(v,practice=false){
   assert.equal(run('V'),v)
   return run
 }
-const max=Number(process.argv[2]||36)
+const max=Number(process.argv[2]||37)
 for(let n=2;n<=max;n++){
   for(const practice of [false,true]){
     const run=load(n,practice)
@@ -95,4 +95,10 @@ if(max>=36) {
   assert.ok(meter(`const bout={cursor:0,i:0,f:{max:100},events:[{side:'ally',title:'Strike',damage:10,hp:100,enemy:45},{side:'rival',title:'Heavy blow',damage:36,hp:64,enemy:45}]}
     const shares=[0,1,2].map(n=>{bout.cursor=n;return crowdShare(bout)})
     shares[0]===50&&shares[1]>50&&shares[2]<50`))
+}
+if(max>=37){
+  const result=load(37)
+  assert.ok(result(`enter(0);ticket=0;stake=15;begin(0);skip()
+    const rr=s.records[0].report
+    rr.gold===s.gold-120&&rr.fame===s.fame&&rr.xp===20&&['gold','fame'].every(k=>rr.lines.filter(l=>l.k===k).reduce((v,l)=>v+l.n,0)===rr[k])`))
 }

@@ -285,3 +285,11 @@ function service(kind,n,cost) {
   const [verb,title,detail,amount,commit]=offers[kind]()
   trade(verb+'?',title,detail,-amount,commit,verb)
 }
+Object.assign(paths,{
+  heart:'M12 21L3 12C-3 3 8 0 12 7C16 0 27 3 21 12Z',
+  xp:'M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z',
+  dealt:'M4 20L19 5M8 13L11 16M5 16L8 19M12 4L20 4L20 12',
+  taken:'M20 4L5 19M4 11V20H13M15 5L19 9',
+  dice:'M3 3H21V21H3ZM7 7h2v2H7ZM11 11h2v2h-2ZM15 15h2v2h-2Z',
+  rounds:'M4 10A8 8 0 1 1 5 17M4 4V10H10M12 7V12L16 14'
+})

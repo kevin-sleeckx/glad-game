@@ -78,6 +78,7 @@ function begin(i) {
   f.en-=30
   f.style=chosenStyle
   s.battle=makeBattle(i,idx,chosenStyle)
+  if(V>=37)s.battle.before={gold:s.gold,fame:s.fame,cups:s.cup.wins,badges:s.badges.length,relics:s.relics.length}
   emit("begin",s.battle)
   modal.close()
   render(true)
@@ -195,6 +196,10 @@ function settle(b,skipped=false) {
   s.records.unshift(b)
   s.records.length=Math.min(12,s.records.length)
   s.battle=null
+  if(V>=37){
+    emit('refresh')
+    makeReport(b,f)
+  }
   page='Result'
   recordIndex=0
   const scroll=$('events').scrollTop,atEnd=$('events').scrollHeight-$('events').clientHeight-scroll<45
@@ -222,7 +227,7 @@ function fightView(b) {
       ${duelist('rival',rival.pic,rival.name,bout.type,e?.enemy??b.start,bout.hp)}
     </section>
     ${V>=36?crowdBand(b):''}
-    ${done?`<div class="summary row spread wrap"><p>${b.msg}</p><div class="label">${b.dealt} dealt · ${b.taken} taken${b.healed?' · '+b.healed+' healed':''} · ${b.rounds} rounds</div></div>`:''}
+    ${done&&b.report?resultPanel(b):done?`<div class="summary row spread wrap"><p>${b.msg}</p><div class="label">${b.dealt} dealt · ${b.taken} taken${b.healed?' · '+b.healed+' healed':''} · ${b.rounds} rounds</div></div>`:''}
     <section class="panel log">
       <div class="row spread wrap logHead"><h2>${icon('scroll')} Combat log</h2>
       <div class="label">${styles[b.style].name} · ${classes[f.i][4]}${snippets("live",b)} ${done?'':'<span id="live">'+(b.paused?'Paused':'Live')+'</span>'}</div></div>
@@ -243,6 +248,7 @@ function records() {
 }
 initUnits()
 // Older saves stored just the current turn. Keep remaining HP, wave and cooldown.
+
 if(s.battle) {
   idx=s.battle.id
   if(!s.battle.events) s.battle=makeBattle(s.battle.i,idx,0,s.battle)
@@ -250,3 +256,48 @@ if(s.battle) {
 contract()
 render()
 schedule()
+
+function makeReport(b,f){
+  const before=b.before
+  if(!before)return
+  const lines=[]
+  function credit(label,k,n){if(n)lines.push({label,k,n})}
+  const bout=b.snapshot,alive=s.team.includes(f)
+  if(b.win){
+    credit('Purse','gold',bout.gold)
+    credit('Daily sponsor','gold',b.bonus)
+    credit('Renown','gold',Math.floor(f.renown/10))
+    credit('Cup title','gold',(s.cup.wins-before.cups)*120)
+    credit('Bout','fame',bout.fame)
+    credit('Shrine','fame',b.fame-bout.fame)
+    credit('Crowd','fame',applause(b)>=75?10:0)
+    credit('Senate','fame',s.favor[0]>=2?4:0)
+  }
+  credit('Wager','gold',b.betNet)
+  for(const id of s.badges.slice(before.badges))credit(milestones[id][0],'gold',15)
+  const gold=s.gold-before.gold
+  credit('Patron','gold',gold-lines.reduce((v,r)=>v+(r.k==='gold'?r.n:0),0))
+  const news=[]
+  if(!alive)news.push(f.name+' fell in the arena')
+  if(!b.win&&alive)news.push(f.name+' survived with 1 HP')
+  if(level(f)>level(b.f))news.push('Level '+level(f)+' · +1 attack')
+  if(alive&&f.hurt)news.push('Injured · '+f.hurt+' days')
+  if(alive&&f.condition===0)news.push('Broken gear')
+  if(before.relics<s.relics.length)news.push('Relic claimed')
+  if(before.cups<s.cup.wins)news.push('Capua Cup champion')
+  b.report={gold,fame:s.fame-before.fame,xp:alive?f.xp-b.f.xp:0,lines,news}
+}
+function signed(n){return n>0?'+'+n:String(n)}
+function resultPanel(b){
+  const r=b.report
+  const cell=(key,label,value)=>`<div><small>${label}</small><strong>${icon(key)} ${value}</strong></div>`
+  return `<section class="receipt">
+    <div class="totals">${cell('gold','Net gold',signed(r.gold))+cell('fame','Fame',signed(r.fame))+cell('xp','Experience',signed(r.xp))}</div>
+    ${b.bet?`<div class="row spread betResult"><span>${icon('dice')} ${b.bet.label}</span><b class="${b.bet.won?'':'danger'}">${b.bet.won?'Won':'Lost'} ${signed(b.betNet)} ${icon('gold')}</b></div>`:''}
+    ${r.news.length?'<p>'+r.news.join(' · ')+'</p>':''}
+    <details><summary>Reward breakdown</summary>
+      ${r.lines.map(({label,k,n})=>'<div class="row spread"><span>'+label+'</span><b>'+signed(n)+' '+icon(k)+'</b></div>').join('')||'No rewards'}
+    </details>
+  </section>
+  <div class="totals performance">${cell('dealt','Dealt',b.dealt)+cell('taken','Taken',b.taken)+(b.healed?cell('heart','Healed',b.healed):'')+cell('rounds','Rounds',b.rounds)}</div>`
+}
