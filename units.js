@@ -530,3 +530,41 @@ unit(29,'Bankruptcy','At 80 overdue gold or 180 loan debt, resolve insolvency be
     item('Restructure','Clear debts. Keep barracks and fighters. Lose staff, other buildings and half your fame. Restart with 75 gold.',btn('Accept','rescue(0)'))+
     item('Patron rescue','Reduce each debt by 70, receive 30 gold and lose up to 20 fame.',btn('Accept','rescue(1)')):'')
 })
+
+const incidents=[
+  ['An escaped fighter','A fugitive asks for shelter.','Shelter · +10 fame, +25 unrest','Turn away · −8 morale'],
+  ['Fire in the storehouse','Smoke rises from the roof.','Fight the fire · −25 energy','Hire help · 30 gold'],
+  ['A senator’s offer','A senator wants your strongest fighter to throw an exhibition.','Refuse · +12 fame','Accept · +60 gold, −20 morale'],
+  ['Fever at the gate','A merchant arrives coughing.','Quarantine · −15 energy','Trade · +45 gold, 2 days injured']
+]
+function decide(j){
+  const k=s.incident
+  if(k==null||k===1&&j&&s.gold<30)return
+  if(k===0&&!j){s.fame+=10;s.unrest=Math.min(100,s.unrest+25)}
+  if(k===1&&j)s.gold-=30
+  if(k===2){if(j)s.gold+=60;else s.fame+=12}
+  if(k===3&&j)s.gold+=45
+  for(const f of s.team){
+    if(k===0&&j)mood(f,-8)
+    if(k===1&&!j||k===3&&!j)f.en=Math.max(0,f.en-(k===1?25:15))
+    if(k===2&&j)mood(f,-20)
+    if(k===3&&j)f.hurt=Math.max(f.hurt||0,2)
+  }
+  s.incident=null
+  report(incidents[k][0]+' · '+incidents[k][2+j])
+}
+function drawIncident(){
+  s.incident=Math.floor(Math.random()*incidents.length)
+}
+unit(30,'Random events and decisions','Resolve a dilemma on day one and every three days thereafter. Consequences apply to your entire house.',{
+  short:'Events',
+  init(){if(s.incident===undefined)drawIncident()},
+  daily(){if(s.day%3===1)drawIncident()},
+  stop(){if(s.incident!=null){openUnit(30);return true}},
+  home:()=>s.incident==null?'':item(incidents[s.incident][0],'A decision awaits.',btn('Decide','openUnit(30)')),
+  panel(){
+    if(s.incident==null)return '<p>No pending decisions. The next visitor arrives on day '+(s.day+3-(s.day-1)%3)+'.</p>'
+    const [n,d,a,b]=incidents[s.incident]
+    return item(n,d)+item(a,'',btn('Choose','decide(0)'))+item(b,'',btn('Choose','decide(1)','',s.incident===1&&s.gold<30))
+  }
+})
