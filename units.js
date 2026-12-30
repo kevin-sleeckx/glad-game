@@ -138,3 +138,16 @@ unit(6,'Staff','Hire specialists for 55 gold each. Dismissal is free.',{
   defense:()=>employed(4)?1:0,
   panel:()=>posts.map(([name,perk],i)=>item(name,perk,btn(employed(i)?'Dismiss':'Hire · 55','hire('+i+')','',!employed(i)&&s.gold<55))).join('')
 })
+
+let stake=0
+unit(7,'Betting','Scout a fight and optionally stake house gold. A win returns double your stake.',{
+  page:'Arena',
+  scout(){stake=0},
+  options:()=>'<label class="row spread">Bet on your fighter <select aria-label="Stake" onchange="stake=+this.value">'+[0,5,15,30].filter(n=>n<=s.gold).map(n=>'<option value="'+n+'">'+(n?n+' gold':'No bet')+'</option>').join('')+'</select></label><p>In-game gold only. Win to receive twice the stake.</p>',
+  begin(b){b.stake=Math.min(s.gold,stake);s.gold-=b.stake;stake=0},
+  finish(b){
+    if(!b.stake)return
+    if(b.win)s.gold+=2*b.stake
+    b.extra=(b.extra||'')+' Bet '+(b.win?'won':'lost')+' · '+b.stake+' gold.'
+  }
+})
