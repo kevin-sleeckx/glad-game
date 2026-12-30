@@ -45,7 +45,7 @@ function startAction(f,label,feeling){
   delete f.plan
 }
 function readyFor(f,choice){
-  if(!f||acted(f)||!Object.hasOwn(activities,choice))return false
+  if(!f||blocked(f,choice)||acted(f)||!Object.hasOwn(activities,choice))return false
   const drill=drillsByPlan.indexOf(choice)
   return drill>=0?f.en>=30&&gain(f,drills[drill])>0:choice!=='fight'||f.en>=30
 }
@@ -124,7 +124,7 @@ function taskCard(f,i){
     '<div class="metrics">'+(delta||'No stat change')+(unrest?' · '+unrest+' unrest':'')+'</div>'
   return `<article id="task${i}" class="panel task">
     <div class="row">${portrait(f.i)}<div class="grow">
-      <h3>${f.name}</h3><span class="label">${f.feeling}${f.hurt?' · Injured '+f.hurt+'d':''}</span></div>${controls}</div>
+      <h3>${f.name}</h3><span class="label">${restriction(f)||f.feeling}${f.hurt?' · Injured '+f.hurt+'d':''}</span></div>${controls}</div>
     <div class="metrics">${V>=41?bars(f):metric('heart',f.hp+'/'+f.max)+metric('bolt',f.en)+metric('morale',f.morale)}</div>
     <div class="outlook row spread wrap" ${V>=41&&choice!=='fight'?'hidden':''}><span>${done?'Completed':choice==='fight'?'Awaiting bout':future.feeling}</span>${forecast}</div>
     </article>`
@@ -239,4 +239,13 @@ if(V>=41&&document.addEventListener)document.addEventListener('click',e=>{
  ;(modal.open?modal:document.body).append(el)
  setTimeout(()=>el.remove(),2200)
 },true)
+
+
+
+function restriction(f){
+ return V<42||!f?.hurt?'':f.hurt>=3?'Fracture · Rest or recover':f.hurt===2?'Strain · No sports or drills':'Bruise · No combat'
+}
+function blocked(f,choice='fight'){
+ return !!restriction(f)&&!['rest','recover'].includes(choice)&&(f.hurt>=3||choice!=='fun'&&(f.hurt>=2||choice==='fight'))
+}
 

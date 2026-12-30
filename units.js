@@ -62,7 +62,7 @@ function addBout(b) {
 }
 function scoutButton(i,label='Scout',blocked=false) {
   const f=s.team[idx]
-  return btn(!f?'Recruit first':acted(f)?'Busy':f.en<30?'Rest first':label,'enter('+i+')','',!f||acted(f)||f.en<30||blocked)
+  return btn(!f?'Recruit first':blocked(f)?'Injured':acted(f)?'Busy':f.en<30?'Rest first':label,'enter('+i+')','',!f||blocked(f)||acted(f)||f.en<30||blocked)
 }
 function newVersion() {
   const next=V<releases.length-1?'<a href="?v='+(V+1)+(practiceMode?'&practice=1':'')+'">Next · V'+(V+1)+'</a>':''
@@ -259,7 +259,7 @@ unit(13,'Hidden potential','Assess a fighter for 15 gold. Identifying potential 
 function connection(f,g){return [f.i,g.i].sort((a,b)=>a-b).join('-')}
 function bond(j){
   const f=s.team[idx],g=s.team[j],k=connection(f,g)
-  if(acted(f)||acted(g)||f===g||f.en<15||g.en<15)return
+  if(blocked(f,'train')||blocked(g,'train')||acted(f)||acted(g)||f===g||f.en<15||g.en<15)return
   if(V>=40&&!s.running){
     f.order={pair:identity(g)};g.order={support:identity(f)}
     return openPlan()
@@ -286,7 +286,7 @@ unit(14,'Relationships','Pair fighters for 15 energy each. Friendships add armor
     return forTeam((g,j)=>{
       if(f===g)return ''
       const n=s.bonds[connection(f,g)]||0
-      return item(f.name+' & '+g.name,['Rivals','Strangers','Allies','Friends','Sworn companions'][n+1]+' · Best bond applies up to 3 armor.',btn('Pair','bond('+j+')','',acted(f)||acted(g)||f.en<15||g.en<15||n===3),portrait(g.i))
+      return item(f.name+' & '+g.name,['Rivals','Strangers','Allies','Friends','Sworn companions'][n+1]+' · Best bond applies up to 3 armor.',btn('Pair','bond('+j+')','',blocked(f,'train')||blocked(g,'train')||acted(f)||acted(g)||f.en<15||g.en<15||n===3),portrait(g.i))
     })
   }
 })
@@ -338,7 +338,7 @@ unit(17,'Reputation','Earn a name in the arena. Individual renown earns one extr
 const formations=[]
 function squad(f,id) {
   const b=bouts[id],p=fighterStats(f)
-  if(b?.size)p.allies=s.team.filter(a=>a!==f&&!acted(a)&&a.en>=30&&a.hp>=15).slice(0,b.size-1).map(fighterStats)
+  if(b?.size)p.allies=s.team.filter(a=>a!==f&&!blocked(a)&&!acted(a)&&a.en>=30&&a.hp>=15).slice(0,b.size-1).map(fighterStats)
   return p
 }
 unit(18,'Expanded combat','Enter team relays or the five-beast gauntlet. Allies strike every other round. Each spends 30 energy and takes 10 fatigue damage. All bouts here are nonlethal.',{
@@ -385,7 +385,7 @@ unit(19,'Crowd approval','Special attacks excite the crowd. Aggression starts 10
 const raceTeams=['Reds','Blues','Greens']
 function race(mode) {
   const f=s.team[idx]
-  if(!f||acted(f)||s.gold<10||f.en<25||s.race?.day===s.day)return
+  if(!f||blocked(f)||acted(f)||s.gold<10||f.en<25||s.race?.day===s.day)return
   if(V>=40&&!s.running){
     if(s.team.some(g=>g.order?.race!=null))return notify('Race already scheduled')
     f.order={race:mode,cost:10};return openPlan()
@@ -414,7 +414,7 @@ unit(20,'Chariot racing','Four laps once a day. Choose a pace. Faster driving ri
   short:'Chariots',
   panel(){
     const f=s.team[idx],r=s.race
-    return '<div class="row wrap">'+['Steady · 0% skid','Fast · 13%','Reckless · 32%'].map((t,j)=>btn(t,'race('+j+')','',!f||acted(f)||f.en<25||s.gold<10||r?.day===s.day)).join('')+
+    return '<div class="row wrap">'+['Steady · 0% skid','Fast · 13%','Reckless · 32%'].map((t,j)=>btn(t,'race('+j+')','',!f||blocked(f)||acted(f)||f.en<25||s.gold<10||r?.day===s.day)).join('')+
       (r?'<section class="panel"><h3>Day '+r.day+' · '+r.msg+'</h3>'+['Ash',...raceTeams].map((n,j)=>meter(n,r.lengths[j],Math.max(...r.lengths),['#d9aa65','#b44b40','#547d9c','#71946a'][j])).join('')+r.laps.map(t=>'<p>'+t+'</p>').join('')+'</section>':'<p>Higher fighter levels improve speed, up to level 7.</p>')
   }
 })
@@ -792,3 +792,5 @@ unit(39,'Four-part days','Plan morning, afternoon, evening and night separately.
 unit(40,'Orders','Schedule fights and drills. Advance time to resolve fights first.',{page:'Ludus',})
 
 unit(41,'Vitals','Tap a symbol for help. Training progress fills every 30 XP.',{page:'Ludus',})
+
+unit(42,'Injury limits','Fractures require rest or care. Strains allow recreation. Bruises still prevent fighting.',{page:'Ludus',})

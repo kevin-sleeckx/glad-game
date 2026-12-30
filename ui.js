@@ -360,13 +360,13 @@ function gauges(f){
     ${metric(k,'')}<div class="meter"><div style="width:${100*v/max}%"></div></div><span>${v}/${max}</span></div>`).join('')
 }
 function compactFighter(f,i,ready){
-  if(V>=39)ready=acted(f)?f.action.label:ready==='Ready'?f.feeling:ready
+  if(V>=39)ready=restriction(f)|| (acted(f)?f.action.label:ready==='Ready'?f.feeling:ready)
   return `<section class="fighter slim"><div class="face">${art(f.i)}</div><div class="info">
     <div class="row spread"><h3>${f.name}</h3><span class="tag ${ready==='Ready'?'':'warn'}">${ready}</span></div>
     <small>${classes[f.i][0]} · Lvl ${level(f)}</small>
     ${V>=41?bars(f,true):gauges(f)}
     <div class="metrics">${V>=41?'':statline(f)+metric('morale',f.morale)+metric('xp',f.xp)}</div>
-    <div class="row wrap">${btn(V>=39?'Plan':'Train',V>=39?'openPlan('+i+')':'train('+i+')')+btn('Equip','equip('+i+')')+btn('Fight',"go('Arena',"+i+")",'primary',acted(f)||f.en<30)}</div>
+    <div class="row wrap">${btn(V>=39?'Plan':'Train',V>=39?'openPlan('+i+')':'train('+i+')')+btn('Equip','equip('+i+')')+btn('Fight',"go('Arena',"+i+")",'primary',blocked(f)||acted(f)||f.en<30)}</div>
     </div><details><summary>Profile · ${traits[f.i%4][0]}${f.hurt?' · Injured':''}</summary>
     <p>${epithet(f)} · ${f.x} wins · ${f.free?'Free':'Under contract'} · ${f.condition}% gear${f.hurt?' · Injured for '+f.hurt+' days':''}</p>
     <p>${classes[f.i][4]} · ${classes[f.i][5]}</p></details></section>`
