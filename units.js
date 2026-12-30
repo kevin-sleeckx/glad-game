@@ -275,3 +275,20 @@ unit(14,'Relationships','Pair fighters for 15 energy each. Friendships add armor
     })
   }
 })
+
+function cheer(i){
+  if(s.gold<10)return
+  s.gold-=10
+  mood(s.team[i],25)
+  report('A small gift lifts '+s.team[i].name+'’s spirits.')
+}
+function mood(f,n){f.morale=Math.min(100,Math.max(0,(f.morale??60)+n))}
+unit(15,'Morale','Training and defeat lower spirits. Rest and victories help. At 80 morale gain 3 attack. Below 30 lose 3.',{
+  refresh(){for(const f of s.team)f.morale??=60},
+  daily(){for(const f of s.team){mood(f,f.free?8:4);if(f.morale<30)s.unrest=Math.min(100,s.unrest+12)}},
+  drill:f=>mood(f,-9),
+  finish:(b,f)=>mood(f,b.win?12:-18),
+  power:f=>f.morale>=80?3:f.morale<30?-3:0,
+  card:f=>' · Morale '+f.morale,
+  panel:()=>forTeam((f,i)=>item(f.name,meter('Morale',f.morale,100,'#92bf81'),btn('Gift · 10','cheer('+i+')','',s.gold<10||f.morale>=100),portrait(f.i)))
+})
