@@ -86,7 +86,7 @@ function chronicle(full=false) {
 }
 function home() {
   const n=s.built.length
-  return `<section class="hero">${art()}<div>
+  return `<section class="hero">${estate()}<div>
     <small class="gold">◆ &nbsp; Capua, Italia</small><h1>House of Ash</h1>
     <p>${['Small Tent','Training Camp','Gladiator School','Grand Ludus','Imperial Ludus'][Math.floor(n/2)]} &nbsp; • &nbsp; Ludus Level ${1+n}</p>
     ${btn(icon('Upgrades')+' Upgrade Ludus',"go('Upgrades')")}</div></section>

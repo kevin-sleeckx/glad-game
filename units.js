@@ -201,3 +201,14 @@ unit(10,'Freedom','After three wins, pay 25 gold for a wooden sword. Free fighte
   card:f=>f.free?' · Free':'',
   panel:()=>forTeam((f,i)=>item(f.name,f.x+' wins · '+(f.free?'Free fighter':'Earn 12 fame by granting freedom.'),btn(f.free?'Free':'Grant freedom','manumit('+i+')','',f.free||f.x<3||s.gold<25),portrait(f.i)))
 })
+
+function estate(){
+  const tier=Math.floor(s.built.length/2)
+  if(!tier||V<11)return art()
+  const y=[0,3,317,631,944][tier]
+  return '<svg class="art" viewBox="0 '+y+' 1254 307" preserveAspectRatio="xMidYMid slice"><use href="#estateArt"/></svg>'
+}
+unit(11,'Evolving ludus','Build two upgrades per stage. Return to Ludus to see your new estate.',{
+  page:'Upgrades',
+  home:()=>s.built.length===8?'<p>Imperial estate complete.</p>':'<p>Next estate appearance in '+(2-s.built.length%2)+' upgrades.</p>'
+})
