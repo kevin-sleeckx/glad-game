@@ -26,7 +26,8 @@ function versions() {
   popup('Play a version','<p>Each update includes earlier features. Campaign and practice saves are separate for every version. Practice starts with three veterans and extra gold.</p>'+
     releases.map((r,n)=>`<section class="choice ${V===n?'current':''}"><h3>V${n} · ${r.title}</h3><p>${r.hint}</p>
     <div class="row"><a href="?v=${n}">Campaign</a><a href="?v=${n}&practice=1">Practice</a></div></section>`).join(''))
-  modal.querySelector('.current')?.scrollIntoView({block:'nearest'})
+  const current=modal.querySelector('.current')
+  if(current)modal.scrollTop=Math.max(0,current.offsetTop-modal.clientHeight/2)
 }
 function openUnit(n) {
   modal.close()
@@ -37,8 +38,14 @@ function openUnit(n) {
 function council() {
   const tabs=enabled.filter(r=>r.panel)
   const u=releases[focusUnit]?.panel?releases[focusUnit]:tabs[0]
+  const groups=[['People',4,5,10,13,14,15,16,17],['Rome',3,8,9,18,20,22],['Estate',6,12,23,24,25,27,28,29],['History',30,32,33]]
+  const active=groups.find(g=>g.includes(releases.indexOf(u)))
+  const sections=groups.map(([name,...ids])=>{
+    const first=ids.find(i=>i<=V)
+    return first?btn(name,'openUnit('+first+')',name===active[0]?'picked':'plain'):''
+  }).join('')
   return '<div class="stack">'+heading('House council','Manage the estate and its dealings in Rome.',btn('Versions','versions()'))+
-    '<div class="tabs">'+tabs.map(r=>btn(r.short||r.title,'openUnit('+releases.indexOf(r)+')',r===u?'picked':'plain')).join('')+'</div>'+
+    '<div class="tabs sections">'+sections+'</div><div class="tabs">'+tabs.filter(r=>active.includes(releases.indexOf(r))).map(r=>btn(r.short||r.title,'openUnit('+releases.indexOf(r)+')',r===u?'picked':'plain')).join('')+'</div>'+
     heading(u.title,u.hint,s.team.length?select():'')+u.panel()+'</div>'
 }
 function report(message) {
@@ -58,8 +65,9 @@ function scoutButton(i,label='Scout',blocked=false) {
   return btn(!f?'Recruit first':f.en<30?'Rest first':label,'enter('+i+')','',!f||f.en<30||blocked)
 }
 function newVersion() {
-  return '<div class="release"><div><small>V'+V+' · '+(practiceMode?'Practice':'Campaign')+'</small><h3>'+releases[V].title+'</h3></div>'+
-    btn('Explore','openUnit('+V+')')+'</div>'
+  const next=V<releases.length-1?'<a href="?v='+(V+1)+(practiceMode?'&practice=1':'')+'">Next · V'+(V+1)+'</a>':''
+  return '<section class="release"><div><small>V'+V+' · '+(practiceMode?'Practice':'Campaign')+'</small><h3>'+releases[V].title+'</h3><p>'+releases[V].hint+'</p><div class="row">'+
+    btn('Explore','openUnit('+V+')')+next+'</div></div></section>'
 }
 
 // Release selection is initialized at the end of this file.
@@ -524,7 +532,7 @@ function rescue(j){
   report(j?'A patron intervened.':'The house was restructured.')
 }
 unit(29,'Bankruptcy','At 80 overdue gold or 180 loan debt, resolve insolvency before ending another day.',{
-  refresh(){if(s.arrears>=80||s.debt>=180)s.insolvent=true},
+  refresh(){s.insolvent=s.arrears>=80||s.debt>=180},
   stop(){if(s.insolvent){openUnit(29);return true}},
   panel:()=>item('Liabilities · '+(s.arrears+s.debt),s.insolvent?'Choose a rescue before dusk.':'Your house is solvent.',btn('Ledger','openUnit(23)'))+(s.insolvent?
     item('Restructure','Clear debts. Keep barracks and fighters. Lose staff, other buildings and half your fame. Restart with 75 gold.',btn('Accept','rescue(0)'))+

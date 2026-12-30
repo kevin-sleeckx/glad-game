@@ -27,7 +27,7 @@ function arenaPage() {
     ${heading('Road to the Colosseum',s.fame>=150?'Rome awaits your champion.':s.fame+' / 150 fame to reach the final.',btn(icon('scroll')+' Fight records',"go('Records')"))}
     <section class="panel row wrap scout">${f?portrait(f.i)+'<div class="grow">'+select()+
       '<div class="label stats">'+classes[f.i][0]+' · Level '+level(f)+' · '+statline(f)+'</div></div>':btn('Recruit a fighter',"go('Market')")}
-      <p>Automatic bouts · 30 energy<br>Only exhibitions guarantee survival.</p></section>
+      <p>Automatic bouts · 30 energy<br>On this card, only exhibitions guarantee survival.</p></section>
     <section class="panel schedule">${route.map(i=>{
       const b=bouts[i],locked=b.req>s.fame
       return `<div class="lineup ${locked?'locked':''}">${portrait(b.pic,true)}
@@ -181,7 +181,7 @@ function settle(b,skipped=false) {
     }
   } else {
     f.hp=1
-    msg+=' survived the exhibition with 1 HP.'
+    msg+=' survived the bout with 1 HP.'
   }
   emit("finish",b,f)
   msg+=b.extra||""

@@ -1,0 +1,10 @@
+{
+  "name":"glad-game",
+  "type":"module",
+  "private":true,
+  "scripts":{
+    "build":"python3 worker_build.py",
+    "dev":"node preview.mjs",
+    "test":"node test-units.cjs && node test-worker.mjs"
+  }
+}

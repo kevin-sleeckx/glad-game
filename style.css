@@ -236,6 +236,8 @@ button,select{font-size:12px;letter-spacing:.35px}
 select{appearance:none;padding-right:25px;background:#28221b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23e5ba70' stroke-width='2'/%3E%3C/svg%3E") right 6px center/14px no-repeat}
 .label,.sub,.opening{font-size:14px}
 .release,.choice{padding:12px 16px;border:1px solid var(--line);border-radius:6px;background:#221e19}
+.release a{font:14px Arial;color:var(--gold)}
+.release p{margin:6px 0 10px;font-size:14px}
 .release{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .choice a{color:var(--gold);font:14px Arial;padding:7px 0}
 .current,.picked{border-color:var(--gold);background:#35291d}
@@ -259,4 +261,14 @@ aside,.grid>*{min-width:0}
  .scout select,.controls select{padding-right:23px}
  .controls{gap:2px}
  .forecast{font-size:14px}
+}
+.sections{border-block:1px solid var(--line);padding-block:8px}
+.sections button{font-size:13px;font-weight:bold}
+dialog>.row:first-child{position:sticky;top:-20px;background:#1b1916;padding-block:12px;z-index:2}
+dialog .choice a:hover{color:white}
+@media(max-width:650px){
+ .tabs{gap:4px}
+ .tabs button{padding:5px 6px;font-size:11px}
+ .version{font-size:11px}
+ .info .stats{line-height:1.55}
 }
