@@ -111,14 +111,14 @@ function gladiators() {
 }
 function market() {
   const f=s.team[idx]
-  return `<div class="stack">${heading('Slave market','Purchase a fighter’s freedom and recruit them to your house.',s.team.length+' / '+cap()+' slots')}
+  return `<div class="stack">${snippets('market')}${heading('Slave market','Purchase a fighter’s freedom and recruit them to your house.',s.team.length+' / '+cap()+' slots')}
   ${classes.map(([c,h,a,d,skill,desc],i)=>s.team.some(t=>t.i===i)?'':item(recruit(i).name+' · '+c,
     h+' HP · '+a+' attack · '+d+' armor<br><b>'+skill+'</b> · '+desc,
-    btn('75 gold','buy(0,'+i+')','',s.gold<75||s.team.length>=cap()),portrait(i))).join('')}
+    btn(price(75)+' gold','buy(0,'+i+')','',s.gold<price(75)||s.team.length>=cap()),portrait(i))).join('')}
   ${s.team.length>=cap()?'<p>Barracks full.</p>':''}
   ${f?`<div id="armory">${heading('Armory',statline(f),select())}</div>
     ${shops.map(([name,k,v,c],i)=>item(name,'+'+v+(k==='w'?' attack':' armor')+' · '+(f[k]===v?'Equipped':'Current bonus +'+f[k]),
-      btn(f[k]===v?icon('check')+' Equipped':c+' gold','buy(1,'+i+')','',s.gold<c||f[k]>=v),icon(k==='w'?'Arena':'shield'))).join('')}`:''}</div>`
+      btn(f[k]===v?icon('check')+' Equipped':price(c)+' gold','buy(1,'+i+')','',s.gold<price(c)||f[k]>=v),icon(k==='w'?'Arena':'shield'))).join('')}`:''}</div>`
 }
 function equip(i) {
   go('Market',i)
@@ -126,15 +126,15 @@ function equip(i) {
 }
 function buy(type,i) {
   const f=s.team[idx]
-  let cost=75,message
+  let cost=price(75),message
   if(type===0) {
     if(s.team.length>=cap()||s.team.some(t=>t.i===i)||s.gold<cost) return
     s.team.push(recruit(i))
     message=recruit(i).name+' joined your house.'
   } else if(type===1) {
     const [name,k,v,c]=shops[i]
-    if(f[k]>=v||s.gold<c) return
-    cost=c
+    if(f[k]>=v||s.gold<price(c)) return
+    cost=price(c)
     f[k]=v
     message=f.name+' equipped '+name+'.'
   } else {

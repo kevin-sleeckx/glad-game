@@ -465,3 +465,13 @@ unit(25,'Loans and debt','Borrow 100 gold at 3% nightly interest, rounded up. Re
   daily(){if(s.debt)s.debt=Math.min(99999,s.debt+Math.ceil(s.debt*.03))},
   panel:()=>item('Loan balance · '+s.debt,'Interest tonight · '+Math.ceil(s.debt*.03),btn(s.debt?'Repay':'Borrow 100','credit()','',!!s.debt&&!s.gold))
 })
+
+function price(n){
+  return Math.round(n*(s.rate||100)/100)
+}
+unit(26,'Market prices','Weapon, gear and recruit prices change at dawn. Look for discounts before buying.',{
+  page:'Market',
+  init(){s.rate??=90},
+  daily(){s.rate=80+Math.floor(Math.random()*9)*5},
+  market:()=>'<p class="gold">Market index · '+s.rate+'% of usual prices</p>'
+})
