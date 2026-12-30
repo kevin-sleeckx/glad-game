@@ -419,3 +419,26 @@ unit(22,'Legendary opponents','Three lethal challenges open at 50, 100 and 150 f
     return item(b.name,['Bronze horn · +3 attack','Raven seal · +3 armor','Sun crown · +25 gold per day'][j],s.relics.includes(j)?'Claimed':scoutButton(id,s.fame<b.req?b.req+' fame':'Scout',s.fame<b.req),portrait(b.pic,true))
   }).join('')
 })
+
+function expenses(){return s.team.length*5+s.built.length*2+bonuses('wage')}
+function due(total){
+  const gap=Math.max(0,total-s.gold)
+  s.gold=Math.max(0,s.gold-total)
+  s.arrears+=gap
+  if(gap){
+    for(const f of s.team){mood(f,-12);f.en=Math.max(0,f.en-10)}
+    log('gold','Short by '+gap+' gold. Fighters lose morale and energy.')
+  }
+}
+function settleBills(){
+  const n=Math.min(s.arrears,s.gold)
+  s.arrears-=n;s.gold-=n
+  report('Paid '+n+' gold in arrears.')
+}
+unit(23,'Food and upkeep','Each fighter eats 5 gold of food per night. Each upgrade costs 2. Unpaid bills hurt morale and recovery.',{
+  short:'Expenses',
+  init(){s.arrears??=0},
+  daily(){due(expenses());log('gold','Nightly expenses · '+expenses()+' gold.')},
+  home:()=>item('Treasury',expenses()+' due tonight · '+s.arrears+' overdue',btn('Ledger','openUnit(23)')),
+  panel:()=>item('Nightly expenses · '+expenses(),'Food '+s.team.length*5+' · Maintenance '+s.built.length*2+' · Wages '+bonuses('wage')+'<br>Overdue · '+s.arrears,btn('Pay arrears','settleBills()','',!s.arrears||!s.gold))
+})
