@@ -611,3 +611,30 @@ function succession(){
   s={...fresh(),legacy,badges,gold:200,prepared:true}
   initUnits();go('Ludus',0)
 }
+
+const milestones=[
+  ['First blood','Win a bout.',()=>s.legacy.wins>0],
+  ['Full house','House four fighters.',()=>s.team.length>=4],
+  ['Republic','Gain an active faction perk.',()=>s.favor.some(n=>n>=2)],
+  ['Wooden sword','Free a gladiator.',()=>s.team.some(f=>f.free)],
+  ['King of Capua','Take the tournament cup.',()=>s.cup.wins>0],
+  ['Thunder of hooves','Place first in a chariot race.',()=>s.race?.msg.includes('finished first')],
+  ['Master builder','Construct every upgrade.',()=>s.built.length===8],
+  ['Collector','Claim every relic.',()=>s.relics.length===3],
+  ['Champion of Rome','Win the Colosseum final.',()=>s.champ],
+  ['A dynasty','Pass the ludus to an heir.',()=>s.legacy.generation>1]
+]
+unit(33,'Achievements','Meet ten milestones. Each awards 15 gold once and remains unlocked through succession.',{
+  short:'Awards',
+  init(){s.badges??=[]},
+  refresh(){
+    milestones.forEach(([title,,test],i)=>{
+      if(!s.badges.includes(i)&&test()){
+        s.badges.push(i);s.gold+=15
+        log('fame','Achievement · '+title+' · +15 gold')
+      }
+    })
+  },
+  panel:()=>'<p>'+s.badges.length+' of '+milestones.length+' unlocked</p>'+
+    milestones.map(([title,desc],i)=>item(title,desc,s.badges.includes(i)?'Awarded':'+15 gold',icon(s.badges.includes(i)?'fame':'lock'))).join('')
+})
