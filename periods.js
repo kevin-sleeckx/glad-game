@@ -125,8 +125,8 @@ function taskCard(f,i){
   return `<article id="task${i}" class="panel task">
     <div class="row">${portrait(f.i)}<div class="grow">
       <h3>${f.name}</h3><span class="label">${f.feeling}${f.hurt?' · Injured '+f.hurt+'d':''}</span></div>${controls}</div>
-    <div class="metrics">${metric('heart',f.hp+'/'+f.max)+metric('bolt',f.en)+metric('morale',f.morale)}</div>
-    <div class="outlook row spread wrap"><span>${done?'Completed':choice==='fight'?'Awaiting bout':future.feeling}</span>${forecast}</div>
+    <div class="metrics">${V>=41?bars(f):metric('heart',f.hp+'/'+f.max)+metric('bolt',f.en)+metric('morale',f.morale)}</div>
+    <div class="outlook row spread wrap" ${V>=41&&choice!=='fight'?'hidden':''}><span>${done?'Completed':choice==='fight'?'Awaiting bout':future.feeling}</span>${forecast}</div>
     </article>`
 }
 function planner(){
@@ -222,4 +222,21 @@ function runOrders(){
  }
  idx=0;page='Plan';endPeriod()
 }
+
+
+
+function bars(f,full=false){
+ const list=[['heart',f.hp,f.max],['bolt',f.en,100],['morale',f.morale,100]]
+ if(full)list.push(['Arena',atk(f),60],['shield',def(f),35],['critical',critical(f),35],['xp',f.xp,30])
+ return '<div class="vitals">'+list.map(([k,n,m])=>'<div class="'+k+'">'+metric(k,n)+'<progress value="'+Math.max(0,n)+'" max="'+Math.max(m,n)+'"></progress></div>').join('')+'</div>'
+}
+if(V>=41&&document.addEventListener)document.addEventListener('click',e=>{
+ const svg=e.target.closest('svg[data-tip]')
+ if(!svg)return
+ e.preventDefault();e.stopPropagation()
+ const el=document.createElement('span')
+ el.className='explain';el.textContent=svg.dataset.tip
+ ;(modal.open?modal:document.body).append(el)
+ setTimeout(()=>el.remove(),2200)
+},true)
 

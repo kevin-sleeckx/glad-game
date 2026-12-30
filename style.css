@@ -437,3 +437,12 @@ details[open] summary{margin-bottom:5px}
  .task select{padding-inline:7px 21px;font-size:12px}
  .timeStrip span{font-size:12px}
 }
+
+
+.vitals{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 12px}
+.vitals progress{display:block;width:100%;height:6px;accent-color:#e4b760}
+.vitals .heart progress{accent-color:#e16851}
+.vitals .morale progress{accent-color:#92bf81}
+svg[data-tip]{cursor:help}
+.explain{position:fixed;top:24%;left:50%;transform:translateX(-50%);background:#392d20;border:1px solid #e4b760;color:white;padding:9px 14px;border-radius:6px;z-index:90;pointer-events:none;font:14px Arial}
+

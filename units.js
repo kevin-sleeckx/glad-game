@@ -790,3 +790,5 @@ unit(39,'Four-part days','Plan morning, afternoon, evening and night separately.
 })
 
 unit(40,'Orders','Schedule fights and drills. Advance time to resolve fights first.',{page:'Ludus',})
+
+unit(41,'Vitals','Tap a symbol for help. Training progress fills every 30 XP.',{page:'Ludus',})

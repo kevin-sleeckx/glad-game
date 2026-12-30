@@ -11,7 +11,7 @@ fame:'M11 22Q0 16 5 4M13 22Q24 16 19 4M5 10L9 6M5 14L1 10M7 17L8 12M9 20L3 19M19
 scroll:'M3 6Q3 2 6 2H21V16H9V19Q9 22 6 22T3 19H6V6Z M10 7H17M10 11H16M6 22H18Q21 22 21 16',
 moon:'M20 16A10 10 0 0 1 8 3A10 10 0 1 0 20 16Z',shield:'M12 2L21 6Q21 18 12 22Q3 18 3 6Z'}
 paths.Council=paths.scroll
-const icon=k=>'<svg viewBox="0 0 24 24" fill="'+(k=='helmet'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+const icon=k=>'<svg '+(V>=41?'data-tip="'+iconNames[k]+'" ':'')+'viewBox="0 0 24 24" fill="'+(k=='helmet'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 function buttonAction(action) {
   if(V<34)return action
   const paid=/^(hire|auctionBid|treat|mend|assess|manumit|feast|cheer|support)\(([0-9,]*)\)$/.exec(action)
@@ -364,8 +364,8 @@ function compactFighter(f,i,ready){
   return `<section class="fighter slim"><div class="face">${art(f.i)}</div><div class="info">
     <div class="row spread"><h3>${f.name}</h3><span class="tag ${ready==='Ready'?'':'warn'}">${ready}</span></div>
     <small>${classes[f.i][0]} · Lvl ${level(f)}</small>
-    ${gauges(f)}
-    <div class="metrics">${statline(f)+metric('morale',f.morale)+metric('xp',f.xp)}</div>
+    ${V>=41?bars(f,true):gauges(f)}
+    <div class="metrics">${V>=41?'':statline(f)+metric('morale',f.morale)+metric('xp',f.xp)}</div>
     <div class="row wrap">${btn(V>=39?'Plan':'Train',V>=39?'openPlan('+i+')':'train('+i+')')+btn('Equip','equip('+i+')')+btn('Fight',"go('Arena',"+i+")",'primary',acted(f)||f.en<30)}</div>
     </div><details><summary>Profile · ${traits[f.i%4][0]}${f.hurt?' · Injured':''}</summary>
     <p>${epithet(f)} · ${f.x} wins · ${f.free?'Free':'Under contract'} · ${f.condition}% gear${f.hurt?' · Injured for '+f.hurt+' days':''}</p>
