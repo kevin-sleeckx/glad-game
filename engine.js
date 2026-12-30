@@ -64,6 +64,14 @@ function simulate(f,bout,style,random=Math.random,previous={},forecast=false) {
     const verb=skill ? ['drives a shield into','lands two cuts on','throws a net over','rallies and strikes'][f.i]
       : ['strikes','lunges at','slashes at'][(round-1)%3]
     record('ally',damage,action,(crit&&skill?'Critical! ':'')+f.name+' '+verb+' '+target+'.',heal)
+    if(enemy && f.allies?.length && round%2===0) {
+      for(const ally of f.allies) {
+        const aid=Math.min(enemy,Math.round(ally.attack*.8))
+        dealt+=aid;enemy-=aid
+        record('ally',aid,'Support',ally.name+' strikes from the flank.')
+        if(!enemy)break
+      }
+    }
     if (!enemy) {
       if (!bout.waves?.[wave+1]) break
       wave++

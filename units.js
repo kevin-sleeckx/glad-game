@@ -319,3 +319,35 @@ unit(17,'Reputation','Earn a name in the arena. Individual renown earns one extr
   card:f=>f.renown>=20?' · '+epithet(f):'',
   panel:()=>forTeam(f=>item(f.name+' '+epithet(f),f.renown+' renown · '+Math.floor(f.renown/10)+' bonus gold per win','',portrait(f.i)))
 })
+
+const formations=[]
+function squad(f,id) {
+  const b=bouts[id],p=fighterStats(f)
+  if(b?.size)p.allies=s.team.filter(a=>a!==f&&a.en>=30&&a.hp>=15).slice(0,b.size-1).map(fighterStats)
+  return p
+}
+unit(18,'Expanded combat','Enter team relays or the five-beast gauntlet. Allies strike every other round. Each spends 30 energy and takes 10 fatigue damage. All bouts here are nonlethal.',{
+  short:'Teams',
+  setup(){
+    for(const n of [2,3])formations.push(addBout({city:'Tarentum',type:n+'v'+n+' relay',size:n,name:'Red cohort',pic:1,waves:[['Decimus',1],['Marius',2],['Sabinus',3]].slice(0,n),hp:85,attack:18,gold:40*n,fame:12*n}))
+    formations.push(addBout({city:'Carthage',type:'Gauntlet',name:'Beasts',pic:4,waves:[['Wolf',4],['Boar',5],['Lion',6],['Tiger',7],['Black lion',6]],hp:90,attack:23,gold:240,fame:60}))
+  },
+  begin(b){
+    for(const a of b.f.allies||[]){
+      const g=s.team.find(f=>f.i===a.i)
+      g.en-=30;g.hp-=10
+    }
+  },
+  finish(b){
+    for(const a of b.f.allies||[]){
+      const g=s.team.find(f=>f.i===a.i)
+      g.xp+=b.win?20:10
+      mood(g,b.win?10:-10)
+    }
+  },
+  panel:()=>formations.map(i=>{
+    const f=s.team[idx],b=bouts[i],allies=f?squad(f,i).allies||[]:[]
+    const missing=b.size&&allies.length<b.size-1
+    return item(b.type,b.size?'Lead with your selected fighter. Support requires 15 HP and 30 energy. '+allies.map(a=>a.name).join(' · '):'Survive five beasts without healing.',scoutButton(i,missing?'Need allies':'Scout',missing))
+  }).join('')
+})

@@ -32,7 +32,7 @@ function arenaPage() {
       const b=bouts[i],locked=b.req>s.fame
       return `<div class="lineup ${locked?'locked':''}">${portrait(b.pic,true)}
         <div><small>${b.city} · ${b.type}${i===c.i&&!c.complete?' <strong>◆ Sponsor</strong>':''}</small>
-        <h3>${b.waves?'Wolf, boar & lion':b.name}</h3></div>
+        <h3>${b.waves?b.waves.map(w=>w[0]).join(' · '):b.name}</h3></div>
         <div class="label">${b.waves?'3 × ':''}${b.hp} HP · ${b.attack} attack</div>
         ${payout(i)}<div class="right">${locked?'<span class="label">'+icon('lock')+' '+b.req+' fame</span>':
           btn(!f?'No fighter':f.en<30?'Rest first':'Scout','enter('+i+')','',!f||f.en<30)}</div></div>`
@@ -46,8 +46,8 @@ function enter(i) {
   popup(b.city+' · '+b.type,`<div class="row preview">${portrait(f.i)}<div class="grow">
     <small>${classes[f.i][0]} · Level ${level(f)}</small><h3>${f.name}</h3>
     <p>${f.hp} HP · ${statline(f)}</p></div></div>
-    <div class="row preview">${portrait(b.pic,true)}<div class="grow"><small>Opponent</small><h3>${b.waves?'Wolf, boar & lion':b.name}</h3>
-    <p>${b.waves?'Three waves without rest · ':''}${b.hp} HP · ${b.attack} attack</p></div>${payout(i)}</div>
+    <div class="row preview">${portrait(b.pic,true)}<div class="grow"><small>Opponent</small><h3>${b.waves?b.waves.map(w=>w[0]).join(' · '):b.name}</h3>
+    <p>${b.waves?b.waves.length+' waves without rest · ':''}${b.hp} HP · ${b.attack} attack</p></div>${payout(i)}</div>
     <p><b>${classes[f.i][4]}</b> · ${classes[f.i][5]} Class skills trigger automatically and recharge after two rounds.</p>
     <div><small>Fighting style</small><div class="row styles">${styles.map((st,j)=>btn(st.name,'chooseStyle('+i+','+j+')')).join('')}</div></div>
     <div id="forecast"></div>${snippets("options",i)}
@@ -57,12 +57,12 @@ function enter(i) {
 function chooseStyle(i,j) {
   chosenStyle=j
   modal.querySelectorAll('.styles button').forEach((el,k)=>el.setAttribute('aria-pressed',j===k))
-  const wins=estimate(fighterStats(s.team[idx]),bouts[i],j)
+  const wins=estimate(squad(s.team[idx],i),bouts[i],j)
   $('forecast').innerHTML=`<p>${styles[j].desc}</p><div class="forecast"><small>Scouting estimate</small>
     <span class="${wins<50?'danger':'gold'}">${wins} wins in 100 simulations</span></div>`
 }
 function makeBattle(i,id,style,previous) {
-  const f=fighterStats(s.team[id])
+  const f=squad(s.team[id],i)
   return {i,id,style,f,snapshot:{...bouts[i]},day:s.day,start:previous?.h??bouts[i].hp,initialWave:previous?.wave||0,
     cursor:0,paused:false,...simulate(f,bouts[i],style,Math.random,previous)}
 }
@@ -213,7 +213,7 @@ function fightView(b) {
       ${duelist('ally',f.i,f.name,classes[f.i][0]+' · Lvl '+level(f),e?.hp??f.hp,f.max)}
       <div class="versus">${icon('Arena')}<small id="round">Round ${e?.round||1}</small>
       <span id="call" class="${e?.side||''}">${done?b.title:e?.title||'Opening'}</span></div>
-      ${duelist('rival',rival.pic,rival.name,bout.waves?'Survival':bout.type,e?.enemy??b.start,bout.hp)}
+      ${duelist('rival',rival.pic,rival.name,bout.type,e?.enemy??b.start,bout.hp)}
     </section>
     ${done?`<div class="summary row spread wrap"><p>${b.msg}</p><div class="label">${b.dealt} dealt · ${b.taken} taken${b.healed?' · '+b.healed+' healed':''} · ${b.rounds} rounds</div></div>`:''}
     <section class="panel log">
@@ -229,7 +229,7 @@ function records() {
   return '<div class="stack">'+heading('Fight records','Your last 12 bouts, including skipped fights.',btn('Back to arena',"go('Arena')"))+
     (s.records.map((b,i)=>{
       const bout=b.snapshot||bouts[b.i]
-      return item(b.f.name+' · '+(bout.waves?'Three beasts':bout.name),
+      return item(b.f.name+' · '+(bout.waves?bout.type:bout.name),
         `<span class="${b.win?'gold':'danger'}">${b.title}</span> · Day ${b.day} · ${bout.city} · ${b.rounds} rounds`,
         btn('Log','recordIndex='+i+";go('Result')"),portrait(b.f.i))
     }).join('')||'<p>Your first bout will appear here.</p>')+'</div>'
