@@ -246,3 +246,32 @@ unit(13,'Hidden potential','Assess a fighter for 15 gold. Identifying potential 
   power:f=>f.scouted?(f.talent||1)*(level(f)-1):0,
   panel:()=>forTeam((f,i)=>item(f.name,f.scouted?['','Steady','Gifted','Exceptional'][f.talent]+' · +'+f.talent+' attack per level after the first':'Undiscovered',btn(f.scouted?'Assessed':'Assess · 15','assess('+i+')','',f.scouted||s.gold<15),portrait(f.i)))
 })
+
+function connection(f,g){return [f.i,g.i].sort((a,b)=>a-b).join('-')}
+function bond(j){
+  const f=s.team[idx],g=s.team[j],k=connection(f,g)
+  if(f===g||f.en<15||g.en<15)return
+  s.bonds[k]=Math.min(3,(s.bonds[k]||0)+1)
+  f.en-=15;g.en-=15
+  report(f.name+' and '+g.name+' trained together.')
+}
+unit(14,'Relationships','Pair fighters for 15 energy each. Friendships add armor. A defeat can sour a friendship.',{
+  init(){s.bonds??={}},
+  defense(f){return Math.max(0,...s.team.map(g=>s.bonds[connection(f,g)]||0))},
+  finish(b,f){
+    for(const g of s.team){
+      const k=connection(f,g)
+      if(!s.team.includes(f))delete s.bonds[k]
+      else if(!b.win&&f!==g)s.bonds[k]=Math.max(-1,(s.bonds[k]||0)-1)
+    }
+  },
+  panel(){
+    const f=s.team[idx]
+    if(s.team.length<2)return btn('Recruit a partner',"go('Market')")
+    return forTeam((g,j)=>{
+      if(f===g)return ''
+      const n=s.bonds[connection(f,g)]||0
+      return item(f.name+' & '+g.name,['Rivals','Strangers','Allies','Friends','Sworn companions'][n+1]+' · Best bond applies up to 3 armor.',btn('Pair','bond('+j+')','',f.en<15||g.en<15||n===3),portrait(g.i))
+    })
+  }
+})
