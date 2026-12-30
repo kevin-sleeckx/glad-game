@@ -1,0 +1,98 @@
+// Each release adds one set of hooks. Earlier releases never run later hooks.
+const releases=[,,{title:'Automatic combat',hint:'Choose an exhibition in Arena and watch or skip it.'}]
+function unit(n,title,hint,hooks) { releases[n]={title,hint,...hooks} }
+function emit(event,...args) {
+  for(const u of enabled) u[event]?.(...args)
+}
+function snippets(event,...args) {
+  return enabled.map(u=>u[event]?.(...args)||'').join('')
+}
+function bonuses(event,f) {
+  return enabled.reduce((v,u)=>v+(u[event]?.(f)||0),0)
+}
+function initUnits() {
+  s.records??=[]
+  s.speed??=1
+  if(practiceMode&&!s.prepared) {
+    s.prepared=true
+    s.gold=1800;s.fame=155
+    s.team=[0,1,2].map(i=>({...recruit(i),hp:140,max:140,a:23,d:10,x:6,w:7,g:5}))
+    s.built=[0]
+    log('Arena','Practice save · Three veteran fighters, 1,800 gold and access to Rome.')
+  }
+  emit('init')
+}
+function versions() {
+  popup('Play a version','<p>Each update includes earlier features. Campaign and practice saves are separate for every version. Practice starts with three veterans and extra gold.</p>'+
+    releases.map((r,n)=>`<section class="choice ${V===n?'current':''}"><h3>V${n} · ${r.title}</h3><p>${r.hint}</p>
+    <div class="row"><a href="?v=${n}">Campaign</a><a href="?v=${n}&practice=1">Practice</a></div></section>`).join(''))
+  modal.querySelector('.current')?.scrollIntoView({block:'nearest'})
+}
+function openUnit(n) {
+  modal.close()
+  focusUnit=n
+  if(releases[n].panel) go('Council')
+  else go(releases[n].page||'Arena')
+}
+function council() {
+  const tabs=enabled.filter(r=>r.panel)
+  const u=releases[focusUnit]?.panel?releases[focusUnit]:tabs[0]
+  return '<div class="stack">'+heading('House council','Manage the estate and its dealings in Rome.',btn('Versions','versions()'))+
+    '<div class="tabs">'+tabs.map(r=>btn(r.short||r.title,'openUnit('+releases.indexOf(r)+')',r===u?'picked':'plain')).join('')+'</div>'+
+    heading(u.title,u.hint,s.team.length?select():'')+u.panel()+'</div>'
+}
+function report(message) {
+  log('scroll',message)
+  modal.close()
+  render()
+  notify(message)
+}
+function forTeam(cb) {
+  return s.team.map((f,i)=>cb(f,i)).join('')||btn('Recruit',"go('Market')")
+}
+function addBout(b) {
+  return bouts.push({...b,req:0,safe:true})-1
+}
+function scoutButton(i,label='Scout',blocked=false) {
+  const f=s.team[idx]
+  return btn(!f?'Recruit first':f.en<30?'Rest first':label,'enter('+i+')','',!f||f.en<30||blocked)
+}
+function newVersion() {
+  return '<div class="release"><div><small>V'+V+' · '+(practiceMode?'Practice':'Campaign')+'</small><h3>'+releases[V].title+'</h3></div>'+
+    btn('Explore','openUnit('+V+')')+'</div>'
+}
+
+// Release selection is initialized at the end of this file.
+
+const houses='Vesta Corvus Nerva Lupa Felix Rufus Varro Drusus Magnus Aelius Scipio Valens Aquila Nero Caesar'.split(' ')
+const rivals=[]
+unit(3,'Rival houses','Challenge a champion in a nonlethal duel. Rivals train and earn fame each night.',{
+  short:'Rivals',
+  setup(){
+    houses.forEach((name,i)=>rivals.push(addBout({city:'House '+name,type:'Rival duel',name:['Silvanus','Gaius','Brutus','Cato','Aulus'][i%5]+' of '+name,pic:i%4,hp:65+i*10,attack:12+i*2,gold:25+i*4,fame:7+i})))
+  },
+  init(){s.houses??=houses.map((name,i)=>({name,fame:5+i*10,w:0,l:0,rank:0}))},
+  daily(){
+    s.houses.forEach(h=>{
+      h.fame+=Math.floor(Math.random()*4)
+      if(Math.random()<.25) h.rank=Math.min(h.rank+1,8)
+    })
+  },
+  refresh(){
+    s.houses.forEach((h,i)=>Object.assign(bouts[rivals[i]],{hp:65+i*10+4*h.rank,attack:12+i*2+h.rank}))
+  },
+  finish(b){
+    const h=s.houses[rivals.indexOf(b.i)]
+    if(!h)return
+    if(b.win) h.l++
+    else {h.w++;h.fame+=10}
+    b.extra=' House '+h.name+' has '+h.w+' wins and '+h.l+' losses against you.'
+  },
+  panel(){
+    const table=[...s.houses,{name:'Ash',fame:s.fame}].sort((a,b)=>b.fame-a.fame)
+    return '<p>House of Ash ranks '+(table.findIndex(h=>h.name==='Ash')+1)+' of 16 by fame.</p>'+table.map((h,k)=>{
+      const i=s.houses.indexOf(h),id=rivals[i],b=bouts[id]
+      return item((k+1)+'. House '+h.name+' · '+h.fame+' fame',i<0?'Your house':b.name+' · '+b.hp+' HP · '+b.attack+' attack · Rival record '+h.w+'W / '+h.l+'L',i<0?'':scoutButton(id,'Duel'),i<0?icon('fame'):portrait(b.pic,true))
+    }).join('')
+  }
+})

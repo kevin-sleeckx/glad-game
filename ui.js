@@ -10,11 +10,12 @@ gold:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M19 12A7 7 0 1 1 5 12A7 7 0 1 1 1
 fame:'M11 22Q0 16 5 4M13 22Q24 16 19 4M5 10L9 6M5 14L1 10M7 17L8 12M9 20L3 19M19 10L15 6M19 14L23 10M17 17L16 12M15 20L21 19',
 scroll:'M3 6Q3 2 6 2H21V16H9V19Q9 22 6 22T3 19H6V6Z M10 7H17M10 11H16M6 22H18Q21 22 21 16',
 moon:'M20 16A10 10 0 0 1 8 3A10 10 0 1 0 20 16Z',shield:'M12 2L21 6Q21 18 12 22Q3 18 3 6Z'}
+paths.Council=paths.scroll
 const icon=k=>'<svg viewBox="0 0 24 24" fill="'+(k=='helmet'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 const btn=(label,action,c='',off=false)=>`<button class="${c}" onclick="${action}" ${off?'disabled':''}>${label}</button>`
 const buildings=[['Barracks',80,'House two additional fighters'],['Practice yard',55,'Double practice gains'],['Infirmary',70,'Recover 25 more health each night'],['Kitchen',65,'Recover 25 more energy each night'],['Forge',120,'All weapons deal 4 more damage'],['Shrine',130,'Gain 5 extra fame per victory'],['Merchant stalls',150,'Earn 15 extra gold each night'],['Stone villa',240,'All fighters gain 3 armor']]
 const shops=[['Iron gladius','w',3,35],['Steel blade','w',7,95],['Masterwork spear','w',12,190],['Leather vest','g',2,40],['Bronze cuirass','g',5,115],['Imperial armor','g',9,210]]
-const key='ludus-ash-v1',fresh=()=>({day:1,gold:120,fame:0,team:[recruit(0)],built:[],log:[[1,'Gladiators','Marcus, your oldest friend, joins you as your first gladiator.'],[1,'Ludus','You establish your ludus with a small tent on the outskirts of Capua.']]})
+const key=(V===2?'ludus-ash-v1':'house-ash-'+V)+(practiceMode?'-practice':''),fresh=()=>({day:1,gold:120,fame:0,team:[recruit(0)],built:[],log:[[1,'Gladiators','Marcus, your oldest friend, joins you as your first gladiator.'],[1,'Ludus','You establish your ludus with a small tent on the outskirts of Capua.']]})
 Object.assign(paths,{
   pause:'M8 5V19M16 5V19', play:'M6 4L19 12L6 20Z', skip:'M3 5L13 12L3 19ZM19 5V19',
   arrow:'M4 12H20M14 6L20 12L14 18', close:'M5 5L19 19M5 19L19 5', plus:'M4 12H20M12 4V20',
@@ -39,7 +40,7 @@ function save() {
   catch { storageOK=false }
 }
 const has=i=>s.built.includes(i),cap=()=>has(0)?4:2
-const atk=f=>f.a+f.w+(has(4)?4:0),def=f=>f.d+f.g+(has(7)?3:0)
+const atk=f=>f.a+bonuses("power",f)+f.w+(has(4)?4:0),def=f=>f.d+bonuses("defense",f)+f.g+(has(7)?3:0)
 const fighterStats=f=>({...f,attack:atk(f),armor:def(f)})
 const statline=f=>`${atk(f)} attack · ${def(f)} armor · ${critical(f)}% critical`
 function log(k,t) {
@@ -70,7 +71,7 @@ function card(f,i) {
     <div class="row spread"><h3>${f.name}</h3><span class="tag ${ready==='Ready'?'':'warn'}">${ready}</span></div>
     <small class="gold">${classes[f.i][0]} · Level ${level(f)}</small>
     ${meter('Health',f.hp,f.max,'#c35542')+meter('Energy',f.en,100,'#d7aa58')}
-    <div class="label stats">${statline(f)}</div>
+    <div class="label stats">${statline(f)}${snippets("card",f,i)}</div>
     <div class="row wrap">${btn('Train','train('+i+')')+btn('Equip','equip('+i+')')+btn(icon('Arena')+' Fight',"go('Arena',"+i+")",'primary')}</div>
     </div></div>`
 }
@@ -89,7 +90,7 @@ function home() {
     <small class="gold">◆ &nbsp; Capua, Italia</small><h1>House of Ash</h1>
     <p>${['Small Tent','Training Camp','Gladiator School','Grand Ludus','Imperial Ludus'][Math.floor(n/2)]} &nbsp; • &nbsp; Ludus Level ${1+n}</p>
     ${btn(icon('Upgrades')+' Upgrade Ludus',"go('Upgrades')")}</div></section>
-    <div class="grid">${roster()}<aside>${contractCard()}${chronicle()}</aside></div>`
+    <div class="grid">${roster()}<aside>${newVersion()}${snippets("home")}${contractCard()}${chronicle()}</aside></div>`
 }
 function item(title,desc,action='',pic='') {
   return `<div class="panel row item">${pic}<div class="grow"><h3>${title}</h3><div class="description">${desc}</div></div>${action}</div>`
@@ -142,6 +143,7 @@ function buy(type,i) {
     s.built.push(i)
     message=buildings[i][0]+' completed.'
   }
+  emit("purchase",type,i,f)
   s.gold-=cost
   log(['Gladiators','Market','Upgrades'][type],message)
   render()
@@ -169,6 +171,7 @@ function practice(i,j) {
   if(!n||f.en<30) return
   f[d[1]]+=n
   if(j===2) f.hp+=n
+  emit("drill",f,j)
   f.en-=30
   log('shield',f.name+' gained '+n+' '+d[4].toLowerCase()+' in practice.')
   render()
@@ -184,20 +187,22 @@ function night() {
     f.hp=Math.min(f.max,f.hp+20+(has(2)?25:0))
     f.en=Math.min(100,f.en+40+(has(3)?25:0))
   })
+  emit('daily')
   log('moon','Your house rests and collects '+n+' gold.')
   render()
   notify('Day '+s.day+' · Fighters rested · +'+n+' gold')
 }
 function header() {
   const battle=!!s.battle,active=battle||['Records','Result'].includes(page)?'Arena':page==='Chronicle'?'Ludus':page
-  return '<header><div class="brand">'+icon('helmet')+'LUDUS</div>'+
+  return '<header><div class="brand">'+icon('helmet')+'LUDUS</div>'+btn('V'+V+(practiceMode?' · Practice':' · Versions'),'versions()','version',battle)+
     [['sun','Day',s.day],['gold','Gold',s.gold],['fame','Fame',s.fame]].map(([k,t,n])=>'<div class="row">'+icon(k)+'<div><small>'+t+'</small>'+n+'</div></div>').join('')+
     btn(icon('moon')+' End day','night()','primary',battle)+'</header><div class="bar"><nav>'+
-    ['Ludus','Gladiators','Arena','Market','Upgrades'].map(p=>btn(icon(p)+p,"go('"+p+"')",p===active?'active':'',battle)).join('')+'</nav></div>'
+    ['Ludus','Gladiators','Arena','Market','Upgrades',...(V>2?['Council']:[])].map(p=>btn(icon(p)+p,"go('"+p+"')",p===active?'active':'',battle)).join('')+'</nav></div>'
 }
 function render(animate=false) {
+  emit("refresh")
   save()
-  const views={Ludus:home,Gladiators:gladiators,Arena:arenaPage,Market:market,Upgrades:upgrades,
+  const views={Council:council,Ludus:home,Gladiators:gladiators,Arena:arenaPage,Market:market,Upgrades:upgrades,
     Chronicle:()=>chronicle(true),Records:records,Result:()=>fightView(s.records[recordIndex])}
   app.innerHTML=header()+'<main class="'+(animate?'fade':'')+'">'+
     (storageOK?'':'<p class="danger">Browser storage unavailable. Progress lasts until you close this page.</p>')+
@@ -207,5 +212,5 @@ function render(animate=false) {
   if($('events')) $('events').scrollTop=$('events').scrollHeight
 }
 function resetGame() {
-  if(!s.battle && confirm('Erase your saved house and begin again?')) {s=fresh();s.records=[];s.speed=1;go('Ludus',0)}
+  if(!s.battle && confirm('Erase your saved house and begin again?')) {s=fresh();initUnits();go('Ludus',0)}
 }

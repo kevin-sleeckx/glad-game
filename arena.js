@@ -15,7 +15,7 @@ function contractCard() {
     <span class="tag">${complete?'Paid · ':''}+${bonus} gold</span></div>
     <h3>${b.city} · ${b.type}</h3>
     <div class="row spread"><p>${complete?'New offer tomorrow.':b.waves?'Survive all three waves today.':'Defeat '+foeName(b.name,b.pic)+' today.'}</p>
-    ${complete?icon('check'):btn('Arena '+icon('arrow'),"go('Arena')",'plain')}</div></section>`
+    ${complete?icon('check'):btn('Arena',"go('Arena')",'plain')}</div></section>`
 }
 function payout(i) {
   const b=bouts[i],c=contract()
@@ -35,13 +35,14 @@ function arenaPage() {
         <h3>${b.waves?'Wolf, boar & lion':b.name}</h3></div>
         <div class="label">${b.waves?'3 × ':''}${b.hp} HP · ${b.attack} attack</div>
         ${payout(i)}<div class="right">${locked?'<span class="label">'+icon('lock')+' '+b.req+' fame</span>':
-          btn(!f?'No fighter':f.en<30?'Rest first':'Scout '+icon('arrow'),'enter('+i+')','',!f||f.en<30)}</div></div>`
+          btn(!f?'No fighter':f.en<30?'Rest first':'Scout','enter('+i+')','',!f||f.en<30)}</div></div>`
     }).join('')}</section>
     <p>Win the sponsored bout to claim extra gold once a day.</p></div>`
 }
 function enter(i) {
   const f=s.team[idx],b=bouts[i]
   chosenStyle=f.style??0
+  emit("scout",i)
   popup(b.city+' · '+b.type,`<div class="row preview">${portrait(f.i)}<div class="grow">
     <small>${classes[f.i][0]} · Level ${level(f)}</small><h3>${f.name}</h3>
     <p>${f.hp} HP · ${statline(f)}</p></div></div>
@@ -49,7 +50,7 @@ function enter(i) {
     <p>${b.waves?'Three waves without rest · ':''}${b.hp} HP · ${b.attack} attack</p></div>${payout(i)}</div>
     <p><b>${classes[f.i][4]}</b> · ${classes[f.i][5]} Class skills trigger automatically and recharge after two rounds.</p>
     <div><small>Fighting style</small><div class="row styles">${styles.map((st,j)=>btn(st.name,'chooseStyle('+i+','+j+')')).join('')}</div></div>
-    <div id="forecast"></div>
+    <div id="forecast"></div>${snippets("options",i)}
     <div class="row spread wrap"><p class="${b.safe?'':'danger'}">${b.safe?'Defeat leaves you at 1 HP.':'Permanent death on defeat.'}</p>${btn('Begin fight · 30 energy','begin('+i+')','primary')}</div>`)
   chooseStyle(i,chosenStyle)
 }
@@ -62,7 +63,7 @@ function chooseStyle(i,j) {
 }
 function makeBattle(i,id,style,previous) {
   const f=fighterStats(s.team[id])
-  return {i,id,style,f,day:s.day,start:previous?.h??bouts[i].hp,initialWave:previous?.wave||0,
+  return {i,id,style,f,snapshot:{...bouts[i]},day:s.day,start:previous?.h??bouts[i].hp,initialWave:previous?.wave||0,
     cursor:0,paused:false,...simulate(f,bouts[i],style,Math.random,previous)}
 }
 function begin(i) {
@@ -72,6 +73,7 @@ function begin(i) {
   f.en-=30
   f.style=chosenStyle
   s.battle=makeBattle(i,idx,chosenStyle)
+  emit("begin",s.battle)
   modal.close()
   render(true)
   window.scrollTo(0,0)
@@ -180,6 +182,8 @@ function settle(b,skipped=false) {
     f.hp=1
     msg+=' survived the exhibition with 1 HP.'
   }
+  emit("finish",b,f)
+  msg+=b.extra||""
   b.msg=msg
   log('Arena',msg)
   s.records.unshift(b)
@@ -199,7 +203,7 @@ function duelist(side,pic,name,subtitle,hp,max) {
     <span class="health" id="${side}HP">${hp} / ${max}</span></div></div>`
 }
 function fightView(b) {
-  const bout=bouts[b.i],f=b.f,done=!!b.title,e=b.events[b.cursor-1]
+  const bout=b.snapshot||bouts[b.i],f=b.f,done=!!b.title,e=b.events[b.cursor-1]
   const rival=opponent(bout,e?.wave??b.initialWave)
   return `<div class="fight">
     <div class="row spread wrap topFight"><div><small class="gold">Day ${b.day} · ${bout.city} · ${bout.type}</small>
@@ -224,12 +228,13 @@ function fightView(b) {
 function records() {
   return '<div class="stack">'+heading('Fight records','Your last 12 bouts, including skipped fights.',btn('Back to arena',"go('Arena')"))+
     (s.records.map((b,i)=>{
-      const bout=bouts[b.i]
+      const bout=b.snapshot||bouts[b.i]
       return item(b.f.name+' · '+(bout.waves?'Three beasts':bout.name),
         `<span class="${b.win?'gold':'danger'}">${b.title}</span> · Day ${b.day} · ${bout.city} · ${b.rounds} rounds`,
         btn('Log','recordIndex='+i+";go('Result')"),portrait(b.f.i))
     }).join('')||'<p>Your first bout will appear here.</p>')+'</div>'
 }
+initUnits()
 // Older saves stored just the current turn. Keep remaining HP, wave and cooldown.
 if(s.battle) {
   idx=s.battle.id

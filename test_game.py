@@ -9,8 +9,8 @@ with sync_playwright() as pw:
     p = browser.new_page(viewport=dict(width=375,height=800))
     errors = []
     p.on('pageerror', lambda e: errors.append(e))
-    p.route('http://localhost:3000/',lambda r:r.fulfill(path=bundle))
-    p.goto('http://localhost:3000/')
+    p.route('http://localhost:3000/**',lambda r:r.fulfill(path=bundle))
+    p.goto('http://localhost:3000/?v=2')
     evaluate = p.evaluate
 
     def click(name):
