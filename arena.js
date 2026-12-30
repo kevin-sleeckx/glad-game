@@ -51,7 +51,7 @@ function enter(i) {
     <details><summary>${classes[f.i][4]}</summary><p>${classes[f.i][5]} Skills recharge after two rounds.</p></details>
     <div><small>Fighting style</small><div class="row styles">${styles.map((st,j)=>btn(st.name,'chooseStyle('+i+','+j+')')).join('')}</div></div>
     <div id="forecast"></div>${snippets("options",i)}
-    <div class="row spread wrap"><p class="${b.safe?'':'danger'}">${b.safe?'Defeat leaves you at 1 HP.':'Permanent death on defeat.'}</p>${btn(V>=40?'Schedule fight ':V>=38?'Begin fight '+metric('bolt',30):'Begin fight · 30 energy','begin('+i+')','primary')}</div>`)
+    <div class="row spread wrap"><p class="${b.safe?'':'danger'}">${V>=44&&judged(i)?'The loser’s crowd share is their chance of mercy.':b.safe?'Defeat leaves you at 1 HP.':'Permanent death on defeat.'}</p>${btn(V>=40?'Schedule fight ':V>=38?'Begin fight '+metric('bolt',30):'Begin fight · 30 energy','begin('+i+')','primary')}</div>`)
   chooseStyle(i,chosenStyle)
 }
 function chooseStyle(i,j) {
@@ -168,6 +168,11 @@ function settle(b,skipped=false) {
   f.hp=b.hp
   b.title=b.win?'Victory':'Defeat'
   let msg=f.name
+  if(V>=44&&judged(b.i)){
+    const loser=b.win?100-applause(b):applause(b)
+    b.mercy=Math.random()*100<loser
+    b.verdict=(b.win?b.snapshot.name:f.name)+(b.mercy?' spared':' killed')+' · '+loser+'% support'
+  }
   if(b.win) {
     b.bonus=sponsor.i===b.i&&!sponsor.complete?sponsor.bonus:0
     if(b.bonus) sponsor.complete=true
@@ -187,7 +192,7 @@ function settle(b,skipped=false) {
       b.title='Champions of Rome'
       msg+=' House of Ash reigns over Rome!'
     }
-  } else if(!bout.safe) {
+  } else if(!(b.mercy??bout.safe)) {
     s.team.splice(b.id,1)
     idx=0
     msg+=' fell in '+bout.city+' and is lost forever.'
@@ -287,7 +292,7 @@ function makeReport(b,f){
   for(const id of s.badges.slice(before.badges))credit(milestones[id][0],'gold',15)
   const gold=s.gold-before.gold
   credit('Patron','gold',gold-lines.reduce((v,r)=>v+(r.k==='gold'?r.n:0),0))
-  const news=[]
+  const news=b.verdict?[b.verdict]:b.fate?[b.fate]:[]
   if(!alive)news.push(f.name+' fell in the arena')
   if(!b.win&&alive)news.push(f.name+' survived with 1 HP')
   if(level(f)>level(b.f))news.push('Level '+level(f)+' · +1 attack')

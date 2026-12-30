@@ -249,3 +249,33 @@ function blocked(f,choice='fight'){
  return !!restriction(f)&&!['rest','recover'].includes(choice)&&(f.hurt>=3||choice!=='fun'&&(f.hurt>=2||choice==='fight'))
 }
 
+
+
+function judged(i){return cup.includes(i)||bouts[i].type==='Death match'||bouts[i].final}
+const originals=new Map()
+function rivalsToday(){
+ s.foes??={}
+ bouts.forEach((b,i)=>{
+   if(b.pic>=4||b.waves)return
+   if(!originals.has(i))originals.set(i,{name:b.name,attack:b.attack,pic:b.pic})
+   const base=originals.get(i),r=s.foes[i]||{}
+   b.pic=r.pic??base.pic
+   b.name=r.name||base.name
+   b.attack=(rivals.includes(i)?12+rivals.indexOf(i)*2+s.houses[rivals.indexOf(i)].rank:base.attack)+(r.grudge||0)
+ })
+}
+function enemyResult(b){
+ const t=b.snapshot
+ if(t.pic>=4||t.waves)return
+ const r=s.foes[b.i]??={}
+ if(!b.win){r.grudge=0;return}
+ if(b.mercy??t.safe){
+   r.grudge=Math.min(9,(r.grudge||0)+3)
+   b.fate=t.name+' seeks revenge · +'+r.grudge+' attack'
+ }else{
+   const n=s.replacements=(s.replacements||0)+1
+   s.foes[b.i]={name:['Varus','Decimus','Severus','Flavius','Gaius','Brutus'][n%6]+' '+n,pic:(t.pic+1)%4}
+   b.fate=t.name+' fell · Replaced by '+s.foes[b.i].name
+ }
+}
+

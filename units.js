@@ -617,7 +617,7 @@ unit(32,'Legacy','Every victory, fallen fighter, title and champion is remembere
       if(b.snapshot.final)l.honors.push('Day '+s.day+' · '+f.name+' '+epithet(f)+' conquered Rome.')
     }else{
       l.losses++
-      if(!b.snapshot.safe)l.deaths.push('Day '+s.day+' · '+f.name+' · '+f.x+' wins · Fell to '+b.snapshot.name)
+      if(!(b.mercy??b.snapshot.safe))l.deaths.push('Day '+s.day+' · '+f.name+' · '+f.x+' wins · Fell to '+b.snapshot.name)
     }
   },
   panel(){
@@ -794,3 +794,5 @@ unit(40,'Orders','Schedule fights and drills. Advance time to resolve fights fir
 unit(41,'Vitals','Tap a symbol for help. Training progress fills every 30 XP.',{page:'Ludus',})
 
 unit(42,'Injury limits','Fractures require rest or care. Strains allow recreation. Bruises still prevent fighting.',{page:'Ludus',})
+
+unit(43,'Arena rivals','Practice losers seek revenge. Dead opponents are replaced.',{page:'Ludus',refresh:rivalsToday,finish:enemyResult})
