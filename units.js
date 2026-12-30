@@ -119,3 +119,22 @@ unit(5,'Personalities','Each temperament changes attack and armor. Compare recru
     return item(recruit(i).name+' · '+name,c[0]+' · Attack '+(a>=0?'+':'')+a+' · Armor '+(d>=0?'+':'')+d,'',portrait(i))
   }).join('')
 })
+
+const posts=[['Physician','Heal an extra 12 HP and reduce injury duration by another day each night.'],['Doctore','Refund 10 energy per drill.'],['Smith','Add 2 attack to fighters carrying purchased weapons.'],['Steward','Gather 8 gold per day.'],['Guard','Adds 1 armor through defensive drills.']]
+function employed(i){return s.staff?.includes(i)}
+function hire(i){
+  if(employed(i)) s.staff.splice(s.staff.indexOf(i),1)
+  else {s.staff.push(i);s.gold-=55}
+  report(posts[i][0]+(employed(i)?' hired.':' dismissed.'))
+}
+unit(6,'Staff','Hire specialists for 55 gold each. Dismissal is free.',{
+  init(){s.staff??=[]},
+  daily(){
+    if(employed(0)) for(const f of s.team){f.hp=Math.min(f.max,f.hp+12);if(f.hurt)f.hurt--}
+    if(employed(3))s.gold+=8
+  },
+  drill(f){if(employed(1))f.en+=10},
+  power:f=>employed(2)&&f.w?2:0,
+  defense:()=>employed(4)?1:0,
+  panel:()=>posts.map(([name,perk],i)=>item(name,perk,btn(employed(i)?'Dismiss':'Hire · 55','hire('+i+')','',!employed(i)&&s.gold<55))).join('')
+})
