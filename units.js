@@ -475,3 +475,23 @@ unit(26,'Market prices','Weapon, gear and recruit prices change at dawn. Look fo
   daily(){s.rate=80+Math.floor(Math.random()*9)*5},
   market:()=>'<p class="gold">Market index · '+s.rate+'% of usual prices</p>'
 })
+
+function auctionBid(j,n){
+  if(s.gold<n||s.team.length>=cap()||s.bidDay===s.day||s.team.some(f=>f.i===j))return
+  s.bidDay=s.day
+  const other=40+Math.floor(Math.random()*55)
+  if(n<=other)return report('Rival bid '+other+' gold. You keep your money.')
+  const f=recruit(j)
+  f.x=3;f.a+=2
+  s.team.push(f);s.gold-=n
+  report('Won '+f.name+' for '+n+' gold. Rival offered '+other+'.')
+}
+unit(27,'Gladiator auctions','Once a day, bid against another house for a level 2 fighter. Only winning bids are charged.',{
+  short:'Auctions',
+  panel(){
+    const available=classes.map((_,i)=>i).filter(i=>!s.team.some(f=>f.i===i))
+    if(s.bidDay===s.day||!available.length)return '<p>No offers today. Check back tomorrow.</p>'
+    const i=available[s.day%available.length]
+    return item(recruit(i).name+' · '+classes[i][0],'Rival bids 40–94 gold. '+(s.team.length>=cap()?'Barracks full.':''),'<div class="row wrap">'+[50,70,95].map(n=>btn('Bid '+n,'auctionBid('+i+','+n+')','',s.team.length>=cap()||s.gold<n)).join('')+'</div>',portrait(i))
+  }
+})

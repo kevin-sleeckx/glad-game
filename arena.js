@@ -176,7 +176,7 @@ function settle(b,skipped=false) {
     idx=0
     msg+=' fell in '+bout.city+' and is lost forever.'
     if(!s.team.length) {
-      s.gold=Math.max(s.gold,75)
+      s.gold=Math.max(s.gold,price(75))
       msg+=' A patron guarantees enough gold to recruit again.'
     }
   } else {
