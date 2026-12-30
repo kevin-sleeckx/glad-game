@@ -292,3 +292,18 @@ unit(15,'Morale','Training and defeat lower spirits. Rest and victories help. At
   card:f=>' · Morale '+f.morale,
   panel:()=>forTeam((f,i)=>item(f.name,meter('Morale',f.morale,100,'#92bf81'),btn('Gift · 10','cheer('+i+')','',s.gold<10||f.morale>=100),portrait(f.i)))
 })
+
+function specialize(i,k){
+  const f=s.team[i]
+  if(f.xp<30||f[k]>=5)return
+  f.xp-=30;f[k]++
+  report(f.name+' developed '+k+'.')
+}
+unit(16,'Experience','Earn 20 XP per win, 10 per survived loss and 5 per drill. Spend 30 XP on each rank, up to 5.',{
+  refresh(){for(const f of s.team){f.xp??=20*f.x;f.precision??=0;f.guard??=0}},
+  drill(f){f.xp+=5},
+  finish(b,f){f.xp+=b.win?20:10},
+  power:f=>f.precision||0,defense:f=>f.guard||0,
+  panel:()=>forTeam((f,i)=>item(f.name+' · '+f.xp+' XP','Precision adds attack. Guard adds armor.',
+    '<div class="row wrap">'+['precision','guard'].map(k=>btn(k+' '+f[k]+'/5','specialize('+i+",'"+k+"')",'',f.xp<30||f[k]>=5)).join('')+'</div>'))
+})
