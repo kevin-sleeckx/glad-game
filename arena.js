@@ -117,6 +117,7 @@ function advance(b) {
   if(b!==s.battle||b.paused) return
   if(b.cursor>=b.events.length) return settle(b)
   const prev=b.events[b.cursor-1],e=b.events[b.cursor++]
+  emit("step",b)
   const logBox=$('events')
   const follow=logBox.scrollHeight-logBox.scrollTop-logBox.clientHeight<45
   logBox.insertAdjacentHTML('beforeend',logRow(e))
@@ -218,7 +219,7 @@ function fightView(b) {
     ${done?`<div class="summary row spread wrap"><p>${b.msg}</p><div class="label">${b.dealt} dealt · ${b.taken} taken${b.healed?' · '+b.healed+' healed':''} · ${b.rounds} rounds</div></div>`:''}
     <section class="panel log">
       <div class="row spread wrap logHead"><h2>${icon('scroll')} Combat log</h2>
-      <div class="label">${styles[b.style].name} · ${classes[f.i][4]} ${done?'':'<span id="live">'+(b.paused?'Paused':'Live')+'</span>'}</div></div>
+      <div class="label">${styles[b.style].name} · ${classes[f.i][4]}${snippets("live",b)} ${done?'':'<span id="live">'+(b.paused?'Paused':'Live')+'</span>'}</div></div>
       <div id="events" tabindex="0" role="log" aria-label="Combat log">
         <div class="opening">${f.name} takes the sand. ${f.attack} attack · ${f.armor} armor · ${critical(f)}% critical</div>
         ${b.events.slice(0,b.cursor).map(logRow).join('')}

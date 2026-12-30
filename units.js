@@ -351,3 +351,16 @@ unit(18,'Expanded combat','Enter team relays or the five-beast gauntlet. Allies 
     return item(b.type,b.size?'Lead with your selected fighter. Support requires 15 HP and 30 energy. '+allies.map(a=>a.name).join(' · '):'Survive five beasts without healing.',scoutButton(i,missing?'Need allies':'Scout',missing))
   }).join('')
 })
+
+function applause(b){
+  const specials=b.events.slice(0,b.cursor).filter(e=>e.side==='ally'&&!['Strike','Support'].includes(e.title)).length
+  return Math.min(100,30+specials*12+(b.style===1?10:0)+(b.cursor===b.events.length&&b.win?20:0))
+}
+unit(19,'Crowd approval','Special attacks excite the crowd. Aggression starts 10 points higher. Win at 75 approval for 10 extra fame.',{
+  page:'Arena',
+  finish(b){
+    if(b.win&&applause(b)>=75){s.fame+=10;b.extra=(b.extra||'')+' The crowd roars! +10 fame.'}
+  },
+  live:b=>'<span id="crowd"> · Crowd '+applause(b)+'%</span>',
+  step(b){$('crowd').textContent=' · Crowd '+applause(b)+'%'}
+})
