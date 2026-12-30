@@ -40,7 +40,7 @@ function simulate(f,bout,style,random=Math.random,previous={},forecast=false) {
   const stance=styles[style], events=[]
   let hp=f.hp, enemy=previous.h ?? bout.hp, wave=previous.wave || 0
   let round=previous.turn || 0, cooldown=previous.cd || 0
-  let healed=0, dealt=0, taken=0
+  let healed=0, dealt=0, taken=0,bleed=0,broken=false
   function record(side,damage,title,text,heal=0) {
     if (!forecast) events.push({round,side,damage,title,text,heal,hp,enemy,wave})
   }
@@ -64,6 +64,17 @@ function simulate(f,bout,style,random=Math.random,previous={},forecast=false) {
     const verb=skill ? ['drives a shield into','lands two cuts on','throws a net over','rallies and strikes'][f.i]
       : ['strikes','lunges at','slashes at'][(round-1)%3]
     record('ally',damage,action,(crit&&skill?'Critical! ':'')+f.name+' '+verb+' '+target+'.',heal)
+    if (V>=21&&enemy) {
+      if(bleed>0){
+        const loss=Math.min(4,enemy)
+        bleed--;enemy-=loss;dealt+=loss
+        record('ally',loss,'Bleeding',subject+' loses blood from an earlier wound.')
+      }
+      if(enemy&&(crit||round%3===1)){
+        bleed=2
+        record('ally',0,'Open wound',subject+' will bleed for two rounds.')
+      }
+    }
     if(enemy && f.allies?.length && round%2===0) {
       for(const ally of f.allies) {
         const aid=Math.min(enemy,Math.round(ally.attack*.8))
@@ -74,7 +85,7 @@ function simulate(f,bout,style,random=Math.random,previous={},forecast=false) {
     }
     if (!enemy) {
       if (!bout.waves?.[wave+1]) break
-      wave++
+      wave++;bleed=0
       enemy=bout.hp
       record('gate',0,'Wave '+(wave+1),'A '+opponent(bout,wave).name.toLowerCase()+' enters the arena. No rest between waves.')
       continue
@@ -85,7 +96,9 @@ function simulate(f,bout,style,random=Math.random,previous={},forecast=false) {
     }
     const heavy=round%3===0, bash=skill&&f.i===0
     const roll=bout.attack*(.88+random()*.24)*(heavy?1.55:1)
-    const hit=Math.min(hp,Math.max(1,Math.round((roll-f.armor-stance.armor)*stance.risk*(bash ? .5 : 1))))
+    const hit=Math.min(hp,Math.max(1,Math.round((roll-f.armor-stance.armor+(broken?4:0))*stance.risk*(bash ? .5 : 1))))
+    if(broken) record('rival',0,'Guard broken',f.name+' loses 4 armor against this attack.')
+    broken=V>=21&&heavy
     hp-=hit
     taken+=hit
     const move=pic<4?(heavy?'swings hard at':'counters against'):pic===5?'charges at':'pounces on'

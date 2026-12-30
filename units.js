@@ -395,3 +395,7 @@ unit(20,'Chariot racing','Four laps once a day. Choose a pace. Faster driving ri
       (r?'<section class="panel"><h3>Day '+r.day+' · '+r.msg+'</h3>'+['Ash',...raceTeams].map((n,j)=>meter(n,r.lengths[j],Math.max(...r.lengths),['#d9aa65','#b44b40','#547d9c','#71946a'][j])).join('')+r.laps.map(t=>'<p>'+t+'</p>').join('')+'</section>':'<p>Higher fighter levels improve speed, up to level 7.</p>')
   }
 })
+
+unit(21,'Status effects','Cut opponents to cause bleeding for two rounds. Heavy hits break your guard for the next round.',{
+  page:'Arena'
+})
