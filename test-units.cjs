@@ -16,7 +16,7 @@ function load(v,practice=false){
   assert.equal(run('V'),v)
   return run
 }
-const max=Number(process.argv[2]||37)
+const max=Number(process.argv[2]||38)
 for(let n=2;n<=max;n++){
   for(const practice of [false,true]){
     const run=load(n,practice)
@@ -101,4 +101,11 @@ if(max>=37){
   assert.ok(result(`enter(0);ticket=0;stake=15;begin(0);skip()
     const rr=s.records[0].report
     rr.gold===s.gold-120&&rr.fame===s.fame&&rr.xp===20&&['gold','fame'].every(k=>rr.lines.filter(l=>l.k===k).reduce((v,l)=>v+l.n,0)===rr[k])`))
+}
+if(max>=38){
+  const help=load(38)
+  assert.ok(help("Object.keys(paths).every(k=>iconNames[k])"))
+  assert.ok(help("switchGuide(false);!shortcut"))
+  assert.ok(load(38)("!shortcut"))
+  assert.ok(help("settings();guide(true);modal.innerHTML.includes('Crowd favor')"))
 }

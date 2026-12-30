@@ -49,7 +49,7 @@ function save() {
 const has=i=>s.built.includes(i),cap=()=>has(0)?4:2
 const atk=f=>f.a+bonuses("power",f)+f.w+(has(4)?4:0),def=f=>f.d+bonuses("defense",f)+f.g+(has(7)?3:0)
 const fighterStats=f=>({...f,attack:atk(f),armor:def(f)})
-const statline=f=>`${atk(f)} attack · ${def(f)} armor · ${critical(f)}% critical`
+const statline=f=>V>=38?metric("Arena",atk(f))+metric("shield",def(f))+metric("critical",critical(f)+"%"):`${atk(f)} attack · ${def(f)} armor · ${critical(f)}% critical`
 function log(k,t) {
   s.log.unshift([s.day,k,t])
   s.log.length=Math.min(40,s.log.length)
@@ -74,6 +74,7 @@ function meter(t,n,m,color) {
 }
 function card(f,i) {
   const ready=f.en<30?'Tired':f.hp<f.max/2?'Wounded':'Ready'
+  if(V>=38)return compactFighter(f,i,ready)
   return `<div class="fighter"><div class="face">${art(f.i)}</div><div class="info">
     <div class="row spread"><h3>${f.name}</h3><span class="tag ${ready==='Ready'?'':'warn'}">${ready}</span></div>
     <small class="gold">${classes[f.i][0]} · Level ${level(f)}</small>
@@ -97,7 +98,7 @@ function home() {
     <small class="gold">◆ &nbsp; Capua, Italia</small><h1>House of Ash</h1>
     <p>${['Small Tent','Training Camp','Gladiator School','Grand Ludus','Imperial Ludus'][Math.floor(n/2)]} &nbsp; • &nbsp; Ludus Level ${1+n}</p>
     ${btn(icon('Upgrades')+' Upgrade Ludus',"go('Upgrades')")}</div></section>
-    <div class="grid">${roster()}<aside>${newVersion()}${snippets("home")}${contractCard()}${chronicle()}</aside></div>`
+    <div class="grid">${roster()}<aside>${V>=38?'':newVersion()}${snippets("home")}${contractCard()}${chronicle()}</aside></div>`
 }
 function item(title,desc,action='',pic='') {
   return `<div class="panel row item">${pic}<div class="grow"><h3>${title}</h3><div class="description">${desc}</div></div>${action}</div>`
@@ -120,13 +121,13 @@ function market() {
   const f=s.team[idx]
   return `<div class="stack">${snippets('market')}${heading('Slave market','Purchase a fighter’s freedom and recruit them to your house.',s.team.length+' / '+cap()+' slots')}
   ${classes.map(([c,h,a,d,skill,desc],i)=>s.team.some(t=>t.i===i)?'':item(recruit(i).name+' · '+c,
-    h+' HP · '+a+' attack · '+d+' armor<br><b>'+skill+'</b> · '+desc,
-    btn(price(75)+' gold','buy(0,'+i+')','',s.gold<price(75)||s.team.length>=cap()),portrait(i))).join('')}
+    V>=38?'<div class="metrics">'+metric('heart',h)+metric('Arena',a)+metric('shield',d)+'</div><details><summary>'+skill+'</summary>'+desc+'</details>':h+' HP · '+a+' attack · '+d+' armor<br><b>'+skill+'</b> · '+desc,
+    btn(charge(price(75)),'buy(0,'+i+')','',s.gold<price(75)||s.team.length>=cap()),portrait(i))).join('')}
   ${s.team.length>=cap()?'<p>Barracks full.</p>':''}
   ${f?`<div id="armory">${heading('Armory',statline(f),select())}</div>
     ${shops.map(([name,k,v,c],i)=>item(name,'+'+v+(k==='w'?' attack':' armor')+' · '+(f[k]===v?'Equipped':'Current bonus +'+f[k]),
-      V>=34&&f[k]===v?btn(salePrice(f,c)?'Sell · '+salePrice(f,c):'Repair first','offerSale('+i+')','',!salePrice(f,c)):
-      btn(f[k]===v?icon('check')+' Equipped':price(c)+' gold','buy(1,'+i+')','',s.gold<price(c)||f[k]>=v),icon(k==='w'?'Arena':'shield'))).join('')}`:''}</div>`
+      V>=34&&f[k]===v?btn(salePrice(f,c)?'Sell '+charge(salePrice(f,c)):'Repair first','offerSale('+i+')','',!salePrice(f,c)):
+      btn(f[k]===v?icon('check')+' Equipped':charge(price(c)),'buy(1,'+i+')','',s.gold<price(c)||f[k]>=v),icon(k==='w'?'Arena':'shield'))).join('')}`:''}</div>`
 }
 function equip(i) {
   go('Market',i)
@@ -168,7 +169,7 @@ function buy(type,i,confirmed=false) {
 }
 function upgrades() {
   return '<div class="stack">'+heading('Ludus upgrades','Level '+(1+s.built.length)+' · '+s.built.length+' of 8 built')+
-    buildings.map(([n,c,d],i)=>item(n,d,btn(has(i)?icon('check')+' Built':c+' gold','buy(2,'+i+')','',has(i)||s.gold<c),icon('Upgrades'))).join('')+'</div>'
+    buildings.map(([n,c,d],i)=>item(n,d,btn(has(i)?icon('check')+' Built':charge(c),'buy(2,'+i+')','',has(i)||s.gold<c),icon('Upgrades'))).join('')+'</div>'
 }
 function popup(title,body) {
   if(!body.includes('confirmTrade()'))pendingTrade=null
@@ -214,6 +215,7 @@ function night() {
 }
 function header() {
   const battle=!!s.battle,active=battle||['Records','Result'].includes(page)?'Arena':page==='Chronicle'?'Ludus':page
+  if(V>=38)return compactHeader(battle,active)
   return '<header><div class="brand">'+icon('helmet')+'LUDUS</div>'+btn('V'+V+(practiceMode?' · Practice':' · Versions'),'versions()','version',battle)+
     [['sun','Day',s.day],['gold','Gold',s.gold],['fame','Fame',s.fame]].map(([k,t,n])=>'<div class="row">'+icon(k)+'<div><small>'+t+'</small>'+n+'</div></div>').join('')+
     btn(icon('moon')+' End day','night()','primary',battle)+'</header><div class="bar"><nav>'+
@@ -224,11 +226,12 @@ function render(animate=false) {
   save()
   const views={Council:council,Ludus:home,Gladiators:gladiators,Arena:arenaPage,Market:market,Upgrades:upgrades,
     Chronicle:()=>chronicle(true),Records:records,Result:()=>fightView(s.records[recordIndex])}
+  app.className=V>=38?'compact':''
   app.innerHTML=header()+'<main class="'+(animate?'fade':'')+'">'+
     (storageOK?'':'<p class="danger">Browser storage unavailable. Progress lasts until you close this page.</p>')+
     (s.champ&&!s.battle?'<small class="gold">♛ Champions of Rome</small>':'')+
     (s.battle?fightView(s.battle):views[page]())+
-    (s.battle?'':'<footer>'+btn('New campaign','resetGame()','plain')+'</footer>')+'</main>'
+    (s.battle||V>=38?'':'<footer>'+btn('New campaign','resetGame()','plain')+'</footer>')+'</main>'
   if($('events')) $('events').scrollTop=$('events').scrollHeight
 }
 function resetGame() {
@@ -293,3 +296,69 @@ Object.assign(paths,{
   dice:'M3 3H21V21H3ZM7 7h2v2H7ZM11 11h2v2h-2ZM15 15h2v2h-2Z',
   rounds:'M4 10A8 8 0 1 1 5 17M4 4V10H10M12 7V12L16 14'
 })
+
+Object.assign(paths,{
+  options:'M3 6H7M11 6H21M3 12H14M18 12H21M3 18H6M10 18H21M11 6a2 2 0 1 1-4 0a2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0M10 18a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
+  help:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 16v2',
+  morale:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M8 8v3M16 8v3M7 14Q12 21 17 14',
+  critical:'M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0M12 1V8M12 16V23M1 12H8M16 12H23M11 12H13',
+  injury:'M9 3H15V9H21V15H15V21H9V15H3V9H9Z',
+  crowd:'M2 3L6 10L11 7L12 3L13 7L18 10L22 3L19 17H5ZM5 20H19',
+  Council:'M5 22V2M5 3Q10 1 14 4L21 3V15L14 16Q10 13 5 15'
+})
+const glossary={
+  Resources:{gold:'Gold · spending money',fame:'Fame · arena access',sun:'Day · campaign time',moon:'End day or night',xp:'Experience · skill points'},
+  Fighters:{heart:'Health',bolt:'Energy',Arena:'Attack and arena',shield:'Armor and defense',critical:'Critical hit chance',injury:'Injury and treatment',morale:'Morale'},
+  Combat:{crowd:'Crowd favor',rounds:'Rounds or time',dice:'Wager',dealt:'Damage dealt',taken:'Damage taken',pause:'Pause',play:'Resume',skip:'Skip to result'},
+  House:{helmet:'Ludus emblem',Ludus:'Ludus home',Gladiators:'Gladiators and roster',Market:'Market',Upgrades:'Upgrades and repairs',Council:'House council',scroll:'Chronicle and records'},
+  Controls:{options:'Options',help:'Icon guide',lock:'Locked',check:'Complete or equipped',plus:'Add or recruit',close:'Close',arrow:'Continue'}
+}
+const iconNames=Object.assign({},...Object.values(glossary))
+function metric(k,value){
+  return `<span class="metric ${k}" title="${iconNames[k]}" aria-label="${iconNames[k]} ${value}">${icon(k)}${value}</span>`
+}
+function charge(n){return V>=38?metric('gold',n):n+' gold'}
+let shortcut=true
+try{shortcut=localStorage.getItem('ludus-icons')!=='off'}catch{}
+function switchGuide(on){
+  shortcut=on
+  try{localStorage.setItem('ludus-icons',on?'on':'off')}catch{}
+  $('quickHelp').hidden=!on
+}
+function pauseForHelp(){if(s.battle&&!s.battle.paused)togglePause()}
+function settings(){
+  pauseForHelp()
+  popup('Options',`<div class="row spread">${btn(icon('help')+' Help · all icons','guide(true)')}<span class="label">Icon guide</span></div>
+    <label class="row spread option">Show corner help<input type="checkbox" ${shortcut?'checked':''} onchange="switchGuide(this.checked)"></label>
+    ${s.battle?'<p>Fight paused. Close and tap Resume to continue.</p>':'<div class="row spread">'+btn('Versions','versions()')+btn('New campaign','resetGame()','plain')+'</div>'}`)
+}
+function guide(back=false){
+  pauseForHelp()
+  popup('Icon guide',(back?btn('Options','settings()','plain'):'')+Object.entries(glossary).map(([group,items])=>
+    '<section><small>'+group+'</small><div class="guideGrid">'+Object.entries(items).map(([k,label])=>'<div>'+icon(k)+label+'</div>').join('')+'</div></section>').join(''))
+}
+function compactHeader(battle,active){
+  return `<header class="compactHead">
+    <div class="brand">${icon('helmet')}LUDUS</div>
+    <button class="version" aria-label="Versions" onclick="versions()" ${battle?'disabled':''}>V${V}${practiceMode?' · P':''}</button>
+    <div class="wallet">${metric('sun',s.day)+metric('gold',s.gold)+metric('fame',s.fame)}</div>
+    <button aria-label="Options" title="Options" onclick="settings()" class="plain">${icon('options')}</button>
+    ${btn(icon('moon')+' End day','night()','primary',battle)}
+    </header><div class="bar"><nav>${['Ludus','Gladiators','Arena','Market','Upgrades','Council'].map(p=>btn(icon(p)+p,"go('"+p+"')",p===active?'active':'',battle)).join('')}</nav></div>
+    <button id="quickHelp" aria-label="Icon guide" title="Icon guide" onclick="guide()" ${shortcut?'':'hidden'}>${icon('help')}</button>`
+}
+function gauges(f){
+  return [['heart',f.hp,f.max],['bolt',f.en,100]].map(([k,v,max])=>`<div class="gauge ${k}">
+    ${metric(k,'')}<div class="meter"><div style="width:${100*v/max}%"></div></div><span>${v}/${max}</span></div>`).join('')
+}
+function compactFighter(f,i,ready){
+  return `<section class="fighter slim"><div class="face">${art(f.i)}</div><div class="info">
+    <div class="row spread"><h3>${f.name}</h3><span class="tag ${ready==='Ready'?'':'warn'}">${ready}</span></div>
+    <small>${classes[f.i][0]} · Lvl ${level(f)}</small>
+    ${gauges(f)}
+    <div class="metrics">${statline(f)+metric('morale',f.morale)+metric('xp',f.xp)}</div>
+    <div class="row wrap">${btn('Train','train('+i+')')+btn('Equip','equip('+i+')')+btn('Fight',"go('Arena',"+i+")",'primary')}</div>
+    </div><details><summary>Profile · ${traits[f.i%4][0]}${f.hurt?' · Injured':''}</summary>
+    <p>${epithet(f)} · ${f.x} wins · ${f.free?'Free':'Under contract'} · ${f.condition}% gear${f.hurt?' · Injured for '+f.hurt+' days':''}</p>
+    <p>${classes[f.i][4]} · ${classes[f.i][5]}</p></details></section>`
+}

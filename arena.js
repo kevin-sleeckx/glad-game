@@ -33,7 +33,7 @@ function arenaPage() {
       return `<div class="lineup ${locked?'locked':''}">${portrait(b.pic,true)}
         <div><small>${b.city} · ${b.type}${i===c.i&&!c.complete?' <strong>◆ Sponsor</strong>':''}</small>
         <h3>${b.waves?b.waves.map(w=>w[0]).join(' · '):b.name}</h3></div>
-        <div class="label">${b.waves?'3 × ':''}${b.hp} HP · ${b.attack} attack</div>
+        <div class="label">${b.waves?'3 × ':''}${V>=38?metric('heart',b.hp)+metric('Arena',b.attack):b.hp+' HP · '+b.attack+' attack'}</div>
         ${payout(i)}<div class="right">${locked?'<span class="label">'+icon('lock')+' '+b.req+' fame</span>':
           btn(!f?'No fighter':f.en<30?'Rest first':'Scout','enter('+i+')','',!f||f.en<30)}</div></div>`
     }).join('')}</section>
@@ -45,13 +45,13 @@ function enter(i) {
   emit("scout",i)
   popup(b.city+' · '+b.type,`<div class="row preview">${portrait(f.i)}<div class="grow">
     <small>${classes[f.i][0]} · Level ${level(f)}</small><h3>${f.name}</h3>
-    <p>${f.hp} HP · ${statline(f)}</p></div></div>
+    <p>${V>=38?metric('heart',f.hp):f.hp+' HP · '}${statline(f)}</p></div></div>
     <div class="row preview">${portrait(b.pic,true)}<div class="grow"><small>Opponent</small><h3>${b.waves?b.waves.map(w=>w[0]).join(' · '):b.name}</h3>
-    <p>${b.waves?b.waves.length+' waves without rest · ':''}${b.hp} HP · ${b.attack} attack</p></div>${payout(i)}</div>
-    <p><b>${classes[f.i][4]}</b> · ${classes[f.i][5]} Class skills trigger automatically and recharge after two rounds.</p>
+    <p>${b.waves?b.waves.length+' waves without rest · ':''}${V>=38?metric('heart',b.hp)+metric('Arena',b.attack):b.hp+' HP · '+b.attack+' attack'}</p></div>${payout(i)}</div>
+    <details><summary>${classes[f.i][4]}</summary><p>${classes[f.i][5]} Skills recharge after two rounds.</p></details>
     <div><small>Fighting style</small><div class="row styles">${styles.map((st,j)=>btn(st.name,'chooseStyle('+i+','+j+')')).join('')}</div></div>
     <div id="forecast"></div>${snippets("options",i)}
-    <div class="row spread wrap"><p class="${b.safe?'':'danger'}">${b.safe?'Defeat leaves you at 1 HP.':'Permanent death on defeat.'}</p>${btn('Begin fight · 30 energy','begin('+i+')','primary')}</div>`)
+    <div class="row spread wrap"><p class="${b.safe?'':'danger'}">${b.safe?'Defeat leaves you at 1 HP.':'Permanent death on defeat.'}</p>${btn(V>=38?'Begin fight '+metric('bolt',30):'Begin fight · 30 energy','begin('+i+')','primary')}</div>`)
   chooseStyle(i,chosenStyle)
 }
 function chooseStyle(i,j) {
@@ -116,7 +116,7 @@ function skip() {
 }
 function logRow(e) {
   return `<div class="exchange ${e.side}"><span class="round">R${e.round}</span>
-    <div><strong>${e.title}</strong><span>${e.text}</span></div>
+    <div>${V>=38?'<details><summary><strong>'+e.title+'</strong></summary>'+e.text+'</details>':'<strong>'+e.title+'</strong><span>'+e.text+'</span>'}</div>
     <div class="numbers">${e.heal?'<em>+'+e.heal+'</em> ':''}${e.damage?'−'+e.damage:''}</div></div>`
 }
 function advance(b) {
@@ -232,7 +232,7 @@ function fightView(b) {
       <div class="row spread wrap logHead"><h2>${icon('scroll')} Combat log</h2>
       <div class="label">${styles[b.style].name} · ${classes[f.i][4]}${snippets("live",b)} ${done?'':'<span id="live">'+(b.paused?'Paused':'Live')+'</span>'}</div></div>
       <div id="events" tabindex="0" role="log" aria-label="Combat log">
-        <div class="opening">${f.name} takes the sand. ${f.attack} attack · ${f.armor} armor · ${critical(f)}% critical</div>
+        <div class="opening">${f.name} · ${V>=38?metric('Arena',f.attack)+metric('shield',f.armor)+metric('critical',critical(f)+'%'):f.attack+' attack · '+f.armor+' armor · '+critical(f)+'% critical'}</div>
         ${b.events.slice(0,b.cursor).map(logRow).join('')}
       </div>
     </section></div>`

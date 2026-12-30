@@ -744,7 +744,7 @@ function crowdBand(b){
   const [left,name]=sides(b)
   return `<section class="crowdBand">
     <div class="crowdLabels"><strong id="leftFans">${b.f.name} ${left}%</strong>
-    <span>${icon('Gladiators')} Crowd</span>
+    <span>${icon(V>=38?'crowd':'Gladiators')} Crowd</span>
     <strong id="rightFans">${100-left}% ${name}</strong></div>
     <div class="crowdTrack" role="meter" aria-label="Crowd favor for ${b.f.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${left}" id="crowdTrack">
       <div id="fanFill" style="width:${left}%"></div></div></section>`
@@ -758,3 +758,4 @@ function moveCrowd(b){
 }
 unit(36,'Crowd favorites','The crowd follows big hits and skillful counters. Finish a victory with at least 75% support for 10 extra fame.',{page:'Arena'})
 unit(37,'Fight reports','See net rewards and combat stats at a glance. Expand the breakdown for every bonus.',{page:'Arena'})
+unit(38,'Compact interface','Open Options for the icon guide or toggle the corner shortcut.',{page:'Ludus'})

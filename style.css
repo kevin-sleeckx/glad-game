@@ -310,3 +310,108 @@ dialog .choice a:hover{color:white}
  .performance strong{font-size:15px}
  .receipt details,.betResult,.receipt>p{margin-inline:11px;font-size:13px}
 }
+
+/* V38 compact controls and icon guide */
+[hidden]{display:none!important}
+.compact{font-size:15px}
+.compact main{padding-block:15px 64px}
+.compactHead{height:56px;gap:14px}
+.compactHead .brand{font-size:22px;gap:7px;letter-spacing:3px}
+.compactHead .brand svg:not(.art){width:34px;height:36px}
+.compactHead .version{color:var(--gold);border:0;background:none;text-transform:none;padding-inline:5px}
+.wallet,.metric,.metrics,.gauge,.guideGrid>div{display:flex;align-items:center}
+.wallet{gap:20px}
+.metric{display:inline-flex;gap:4px;vertical-align:middle;white-space:nowrap;font:500 13px/1.2 Arial;letter-spacing:0;font-variant-numeric:tabular-nums;color:#eadac3}
+.wallet .metric{font-size:16px}
+.metric svg:not(.art){width:16px;height:16px}
+.heart svg:not(.art),.injury svg:not(.art){color:#e77c65}
+.morale svg:not(.art){color:#a6c89a}
+.xp svg:not(.art){color:#beb5ea}
+button.primary .metric{color:inherit}
+.metrics,.stats{gap:10px;display:flex;align-items:center;flex-wrap:wrap}
+.metric+.metric{margin-left:7px}
+.metrics .metric,.wallet .metric,.stats .metric{margin-left:0}
+.compact .hero{height:clamp(200px,21vw,284px);padding:24px}
+.compact .hero h1{font-size:clamp(32px,3.8vw,48px)}
+.compact .hero button{margin-top:11px}
+.compact .panel:not(.log,.schedule){padding:14px}
+.compact .item{gap:12px;padding:12px}
+.compact .item .description{line-height:1.35}
+.compact h2{font-size:22px}
+.compact h3{font-size:19px}
+.compact .stack,.compact .fight,.compact aside{gap:10px}
+.compact .grid{margin-top:14px;gap:14px}
+.compact .grid.flush{margin:0}
+.compact .entry{padding-block:10px;font-size:14px}
+.compact nav button{padding-block:10px;font-size:11px}
+.compact .slim{margin-top:12px;grid-template-columns:28% 1fr}
+.slim .info{padding:12px}
+.slim .info small{margin-bottom:8px}
+.gauge{gap:6px;line-height:1.3;font:12px Arial;margin-block:5px}
+.gauge .meter{flex:1;margin:0;height:5px}
+.gauge.heart .meter div{background:#cb5942}
+.gauge.bolt .meter div{background:var(--gold)}
+.gauge>span:last-child{min-width:50px;text-align:right}
+.slim .metrics{margin:10px 0}
+.slim details{grid-column:1/-1;border-top:1px solid var(--line);padding:7px 12px;font:13px/1.45 Arial}
+details summary{color:var(--gold);font:13px/1.4 Arial;cursor:pointer}
+details[open] summary{margin-bottom:5px}
+.compact .logHead{padding:10px 14px}
+.compact .logHead h2{font-size:19px}
+.compact .exchange{font-size:14px;padding-block:9px}
+.compact .exchange strong{display:inline;font-size:14px}
+.compact .exchange summary::marker{font-size:10px}
+.compact .stage{min-height:180px;padding:15px}
+.compact .combatFace{max-width:128px}
+.compact #events{height:clamp(180px,30dvh,310px)}
+.compact .controls select{padding-right:25px}
+.compact .description details{margin-top:6px}
+#quickHelp{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:5;width:34px;height:34px;min-height:0;border-radius:50%;background:#241c13ef;box-shadow:0 2px 12px #0009;padding:5px}
+#quickHelp svg:not(.art){width:21px;height:21px}
+.guideGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.guideGrid>div{gap:7px;font:14px/1.3 Arial;color:#ede0ca}
+.option{border-block:1px solid var(--line);padding-block:10px}
+.option input{width:20px;height:20px;accent-color:var(--gold)}
+@media(max-width:720px){
+ .compactHead{gap:4px 7px;height:auto;padding:6px 0;flex-wrap:wrap}
+ .compactHead .brand{font-size:18px;letter-spacing:1.5px}
+ .compactHead .brand svg:not(.art){width:27px;height:30px}
+ .wallet{order:2;width:100%;justify-content:space-between}
+ .wallet .metric{font-size:14px}
+ .compact main{padding-top:10px}
+ .compact .hero{padding:15px;height:184px}
+ .compact .hero small{font-size:10px}
+ .compact .hero p{font-size:14px}
+ .compact nav button{padding-block:7px;font-size:10px}
+ .compact .stage{padding:10px;min-height:0}
+ .compact .combatFace{max-width:73px}
+ .compact .combatInfo h3{font-size:16px}
+ .compact .combatInfo .meter{margin:5px 0 0}
+ .compact .combatInfo{padding:0}
+ .compact .duelist{gap:6px}
+ .compact .logHead{gap:6px}
+ .compact .logHead h2{font-size:17px}
+ .compact .stack,.compact .fight{gap:8px}
+ .compact .panel:not(.log,.schedule){padding:11px}
+ .compact .item .grow{min-width:100px}
+ .compact h2{font-size:20px}
+ .compact .item h3{font-size:17px}
+ .compact .item .portrait{width:43px;height:55px}
+ .compact .metrics{gap:6px}
+ .slim .info{padding:9px}
+ .compact .slim{grid-template-columns:25% 1fr}
+ .slim .metric{font-size:12px}
+ .slim .metric svg:not(.art){width:14px;height:14px}
+ .compact .logHead .label{font-size:12px}
+ .compact .scout .stats{gap:5px}
+ .compact .scout p{display:none}
+ .compact .topFight small{font-size:10px}
+ .compact .topFight button{padding-inline:7px}
+ .compact .exchange{padding-block:6px}
+}
+@media(max-width:380px){
+ .compactHead .brand svg:not(.art){display:none}
+ .compact nav button{font-size:9px}
+ .compact .item{gap:7px}
+ .compact .slim .info button{padding-inline:6px}
+}
