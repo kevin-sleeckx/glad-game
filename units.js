@@ -233,3 +233,16 @@ unit(12,'Rebellions','Repeated drills raise unrest. At 100, a revolt costs up to
   home:()=>s.unrest>=50?item('Unrest · '+s.unrest+' / 100','Risk of revolt',btn('Council','openUnit(12)')):'',
   panel:()=>item('Barracks',meter('Unrest',s.unrest,100,'#cb6243')+'Free fighters train without unrest.',btn('Feast · 20','feast()','',s.gold<20||!s.unrest))
 })
+
+function assess(i){
+  const f=s.team[i]
+  if(f.scouted||s.gold<15)return
+  s.gold-=15;f.scouted=true
+  report(f.name+' has '+f.talent+' potential.')
+}
+unit(13,'Hidden potential','Assess a fighter for 15 gold. Identifying potential unlocks an extra attack bonus per level gained.',{
+  short:'Potential',
+  refresh(){for(const f of s.team)f.talent??=1+Math.floor(Math.random()*3)},
+  power:f=>f.scouted?(f.talent||1)*(level(f)-1):0,
+  panel:()=>forTeam((f,i)=>item(f.name,f.scouted?['','Steady','Gifted','Exceptional'][f.talent]+' · +'+f.talent+' attack per level after the first':'Undiscovered',btn(f.scouted?'Assessed':'Assess · 15','assess('+i+')','',f.scouted||s.gold<15),portrait(f.i)))
+})
