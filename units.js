@@ -96,3 +96,16 @@ unit(3,'Rival houses','Challenge a champion in a nonlethal duel. Rivals train an
     }).join('')
   }
 })
+
+unit(4,'Injuries','Taking 20 damage risks a strain. At 45 damage a fracture is certain. Treat injuries or rest.',{
+  finish(b,f){
+    if(!s.team.includes(f)||b.taken<20||b.taken<45&&Math.random()>.5)return
+    f.hurt=Math.max(f.hurt||0,b.taken>=45?4:2)
+    b.extra=(b.extra||'')+' Injured for '+f.hurt+' days.'
+  },
+  power:f=>f.hurt?-4:0,
+  daily(){for(const f of s.team) if(f.hurt) f.hurt--},
+  card:f=>f.hurt?' · Injured '+f.hurt+'d':'',
+  panel:()=>forTeam((f,i)=>item(f.name,f.hurt?f.hurt+' days left · −4 attack':'Fit',btn('Treat · 20','treat('+i+')','',!f.hurt||s.gold<20),portrait(f.i)))
+})
+function treat(i){s.gold-=20;s.team[i].hurt=0;report(s.team[i].name+' is fit to fight.')}
