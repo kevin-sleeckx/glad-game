@@ -399,3 +399,23 @@ unit(20,'Chariot racing','Four laps once a day. Choose a pace. Faster driving ri
 unit(21,'Status effects','Cut opponents to cause bleeding for two rounds. Heavy hits break your guard for the next round.',{
   page:'Arena'
 })
+
+const legends=[]
+unit(22,'Legendary opponents','Three lethal challenges open at 50, 100 and 150 fame. Defeat each legend once to claim their permanent house relic.',{
+  short:'Legends',
+  init(){s.relics??=[]},
+  setup(){
+    ;['Asterion','The Raven','Sol Invictus'].forEach((name,j)=>legends.push(bouts.push({city:'Palatine',type:'Legend',name,pic:j+1,hp:165+j*85,attack:31+j*9,gold:150+j*100,fame:35,req:50+j*50})-1))
+  },
+  finish(b){
+    const j=legends.indexOf(b.i)
+    if(b.win&&j>=0&&!s.relics.includes(j)){s.relics.push(j);b.extra=(b.extra||'')+' Relic claimed.'}
+  },
+  power:()=>s.relics.includes(0)?3:0,
+  defense:()=>s.relics.includes(1)?3:0,
+  daily(){if(s.relics.includes(2))s.gold+=25},
+  panel:()=>legends.map((id,j)=>{
+    const b=bouts[id]
+    return item(b.name,['Bronze horn · +3 attack','Raven seal · +3 armor','Sun crown · +25 gold per day'][j],s.relics.includes(j)?'Claimed':scoutButton(id,s.fame<b.req?b.req+' fame':'Scout',s.fame<b.req),portrait(b.pic,true))
+  }).join('')
+})
