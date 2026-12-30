@@ -7,7 +7,7 @@ const classes = [
 ]
 function recruit(i) {
   const [,max,a,d]=classes[i]
-  return {i,name:['Marcus','Freya','Kato','Titus'][i],hp:max,max,a,d,en:100,w:0,g:0,x:0}
+  return {i,name:['Marcus','Freya','Kato','Titus','Damon','Leon','Publius','Zeno','Ursus','Selene','Hakon'][i],hp:max,max,a,d,en:100,w:0,g:0,x:0}
 }
 const level = f => 1 + Math.floor(f.x/3)
 const critical = f => Math.min(35, 7 + 2*level(f))
@@ -54,14 +54,16 @@ function simulate(f,bout,style,random=Math.random,previous={},forecast=false) {
     cooldown=skill ? 2 : Math.max(0,cooldown-1)
     const crit=random()*100 < critical(f)
     const power=(f.attack+Math.floor(random()*5))*stance.power
-    const damage=Math.min(enemy,Math.max(1,Math.round(power*(crit?1.55:1)*(skill&&f.i===1?2:1))))
+    const factor=skill?[1,2,1,1,1.65,1.2,1,1,pic>=4?2:1.25,1.55,1][f.i]:1
+    const extra=skill&&f.i===7?12:skill&&f.i===10?(f.max-hp)/2:0
+    const damage=Math.min(enemy,Math.max(1,Math.round(power*(crit?1.55:1)*factor+extra)))
     const heal=skill && f.i===3 ? Math.min(f.max-hp,20) : 0
     hp+=heal
     healed+=heal
     enemy-=damage
     dealt+=damage
     const action=skill?classes[f.i][4]:crit?'Critical hit':'Strike'
-    const verb=skill ? ['drives a shield into','lands two cuts on','throws a net over','rallies and strikes'][f.i]
+    const verb=skill ? ['drives a shield into','lands two cuts on','throws a net over','rallies and strikes','whirls both blades at','thrusts a spear at','braces and hits','shears through the guard of','tracks and strikes','fires a volley at','rages against'][f.i]
       : ['strikes','lunges at','slashes at'][(round-1)%3]
     record('ally',damage,action,(crit&&skill?'Critical! ':'')+f.name+' '+verb+' '+target+'.',heal)
     if (V>=21&&enemy) {
@@ -90,13 +92,14 @@ function simulate(f,bout,style,random=Math.random,previous={},forecast=false) {
       record('gate',0,'Wave '+(wave+1),'A '+opponent(bout,wave).name.toLowerCase()+' enters the arena. No rest between waves.')
       continue
     }
+    if(skill&&f.i===9&&round%6===4){record('rival',0,'Out of reach',f.name+' evades the reply.');continue}
     if (skill && f.i===2) {
       record('rival',0,'Trapped',subject+' struggles in the net and loses the attack.')
       continue
     }
-    const heavy=round%3===0, bash=skill&&f.i===0
+    const heavy=round%3===0, bash=skill&&(f.i===0||f.i===5)
     const roll=bout.attack*(.88+random()*.24)*(heavy?1.55:1)
-    const hit=Math.min(hp,Math.max(1,Math.round((roll-f.armor-stance.armor+(broken?4:0))*stance.risk*(bash ? .5 : 1))))
+    const hit=Math.min(hp,Math.max(1,Math.round((roll-f.armor-stance.armor+(broken?4:0))*stance.risk*(bash ? .5 : skill&&f.i===6 ? .2 : skill&&f.i===4 ? .8 : 1))))
     if(broken) record('rival',0,'Guard broken',f.name+' loses 4 armor against this attack.')
     broken=V>=21&&heavy
     hp-=hit

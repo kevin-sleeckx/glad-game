@@ -25,6 +25,7 @@ Object.assign(paths,{
 const app=document.getElementById('app'),modal=document.getElementById('modal')
 const $=id=>document.getElementById(id)
 function art(i=-1,arena=false) {
+  if(!arena&&i>=4)return '<svg class="art" viewBox="'+(i%4*443.5+4)+' '+(i<8?4:448)+' 435 435" preserveAspectRatio="xMidYMid slice"><use href="#extraArt"/></svg>'
   const box=arena?(i<0?'0 0 1536 339':(i%4*384+4)+' '+(i<4?345:687)+' 376 333')
                  :(i<0?'0 0 1536 590':(i*384+3)+' 599 378 425')
   return `<svg class="art" aria-hidden="true" viewBox="${box}" preserveAspectRatio="xMidYMid slice"><use href="#${arena?'arena':'camp'}"/></svg>`

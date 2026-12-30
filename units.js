@@ -568,3 +568,18 @@ unit(30,'Random events and decisions','Resolve a dilemma on day one and every th
     return item(n,d)+item(a,'',btn('Choose','decide(0)'))+item(b,'',btn('Choose','decide(1)','',s.incident===1&&s.gold<30))
   }
 })
+
+unit(31,'Seven additional classes','Recruit one of seven specialists in the market. Each has a unique automatic technique.',{
+  page:'Market',
+  setup(){
+    classes.push(
+      ['Dimachaerus',85,17,1,'Blade storm','Twin blades deal 65% extra damage and reduce the reply by 20%.'],
+      ['Hoplomachus',105,14,4,'Spear wall','Halves the counter and adds 20% damage.'],
+      ['Provocator',125,12,6,'Bulwark','Heavy armor cuts the next attack by 80%.'],
+      ['Scissor',95,16,3,'Shear','Cuts through defenses for 12 additional damage.'],
+      ['Bestiarius',98,14,3,'Beast lore','Double damage against beasts. +25% against humans.'],
+      ['Sagittarius',78,19,1,'Volley','Deals 55% extra damage and evades every second volley response.'],
+      ['Berserker',120,16,0,'Fury','Deals extra damage equal to half of missing health.']
+    )
+  }
+})
