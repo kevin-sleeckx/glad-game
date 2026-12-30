@@ -819,3 +819,5 @@ unit(47,'Armory','Favorite one daily offer. Buy into storage and assign weapons 
 },daily:restock,refresh:inventorySync,finish(b,f){for(const g of s.inventory)if(g.owner===identity(f))g.condition=Math.max(0,g.condition-20)}})
 
 unit(48,'House council','Select a council topic. Only fighter-specific tasks ask for a participant. Check Update in the header.',{page:'Ludus',})
+
+unit(49,'Testing cheats','Open Options and select Cheats. Changes apply only to the current save.',{page:'Ludus',})

@@ -16,7 +16,7 @@ function load(v,practice=false){
   assert.equal(run('V'),v)
   return run
 }
-const max=Number(process.argv[2]||48)
+const max=Number(process.argv[2]||49)
 for(let n=2;n<=max;n++){
   for(const practice of [false,true]){
     const run=load(n,practice)

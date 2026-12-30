@@ -341,7 +341,8 @@ function settings(){
   popup('Options',`<div class="row">${btn(icon('help')+' Help · all icons','guide(true)')}</div>
     <label class="row spread option">Show corner help<input type="checkbox" ${shortcut?'checked':''} onchange="switchGuide(this.checked)"></label>
     ${V>=39&&!s.battle&&previousSave()?btn('Copy V33 save','offerCopy()'):''}
-    ${s.battle?'<p>Fight paused. Close and tap Resume to continue.</p>':'<div class="row spread">'+btn('Versions','versions()')+btn('New campaign','resetGame()','plain')+'</div>'}`)
+    ${V>=49&&!s.running&&!s.battle?btn('Cheats','cheats()'):''}
+    ${s.running&&!s.battle?'':s.battle?'<p>Fight paused. Close and tap Resume to continue.</p>':'<div class="row spread">'+btn('Versions','versions()')+btn('New campaign','resetGame()','plain')+'</div>'}`)
 }
 function guide(back=false){
   pauseForHelp()

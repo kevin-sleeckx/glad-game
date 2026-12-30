@@ -390,3 +390,22 @@ async function updateGame(){
  location.href='?v='+latest+(practiceMode?'&practice=1':'')
 }
 
+
+
+function cheats(){
+ popup('Cheats',btn('Options','settings()','plain')+'<p>Changes save immediately in this slot.</p>'+['+1,000 gold','+200 fame','Restore all fighters','+3 wins and 90 XP','Test fractures','Test strains','Test bruises','Refresh shops','Max morale'].map((t,j)=>btn(t,'cheat('+j+')')).join('')+'<div>'+metric('gold',s.gold)+metric('fame',s.fame)+'</div>')
+}
+function cheat(j){
+ if(s.running||s.battle)return
+ if(j===0)s.gold+=1000
+ if(j===1)s.fame+=200
+ if(j===7){recruits();restock()}
+ for(const f of s.team){
+   if(j===2){f.hp=f.max;f.en=100;f.hurt=0}
+   if(j===3){f.x+=3;f.xp+=90;f.a++}
+   if(j>=4&&j<=6){f.hurt=7-j;delete f.order;delete f.plan}
+   if(j===8)f.morale=100
+ }
+ render();cheats()
+}
+
