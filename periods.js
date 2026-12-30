@@ -33,7 +33,7 @@ function copySave(){
   go('Ludus',0)
   notify('V33 copied · Day '+s.day+' · Morning')
 }
-function acted(f){return V>=39&&!!f?.action}
+function acted(f){return V>=39&&!!(f?.action||f?.order)}
 function phaseName(){return periods[s.phase]}
 function snapshot(f){
   return {hp:f.hp,en:f.en,morale:f.morale,xp:f.xp,hurt:f.hurt||0,a:f.a,d:f.d,max:f.max}
@@ -111,6 +111,7 @@ function exercise(i){
   openPlan(i)
 }
 function taskCard(f,i){
+  if(f.order)return item(f.name,orderName(f.order),btn('Cancel','cancelOrder('+i+')'),portrait(f.i))
   const done=acted(f),choice=planFor(f),card=done?f.action.label:activities[choice]
   const future={...f}
   if(!done&&choice!=='fight')activity(future,choice,true)
@@ -142,13 +143,19 @@ function planner(){
     </div>
     <details class="panel"><summary>Activity effects</summary>
       <p>Rest restores 32 energy, or 52 at night. Recovery heals wounds and cuts one injury day. Fun improves morale and lowers unrest. Drills build stats and XP at the cost of energy and morale.</p>
-      <p>Fights, team support, paired drills and chariot races count immediately. Nightly income, bills, staff perks and recovery apply once at dawn.</p>
+      <p>Fights, team support, paired drills and chariot races use one period. Nightly income, bills, staff perks and recovery apply once at dawn.</p>
     </details>${s.lastPeriod?btn('Last period','reviewPeriod()','plain'):''}</div>`
 }
 function endPeriod(){
   if(s.battle||page!=='Plan'||s.team.some(f=>!acted(f)&&planFor(f)==='fight'))return
   const last=s.phase===3
   if(last&&enabled.some(u=>u.stop?.()))return
+  if(V>=40&&!s.running&&s.team.some(f=>f.order)){
+    if(s.gold<s.team.reduce((n,f)=>n+(f.order?.cost||0),0))return notify('Insufficient gold for orders')
+    s.running=true
+    return runOrders()
+  }
+  delete s.running
   const entry={day:s.day,period:phaseName(),gold:s.gold,rows:[]}
   for(const f of s.team){
     if(acted(f))continue
@@ -179,3 +186,40 @@ function reviewPeriod(){
     (r.period==='Night'?'<div class="row spread">Dawn balance change '+metric('gold',signed(r.gold))+'</div>':'')+
     '<div class="row spread"><span>Day '+s.day+' · '+phaseName()+'</span>'+btn('Continue','modal.close()','primary')+'</div>')
 }
+
+
+function identity(f){return f.uid??f.i}
+function orderName(o){
+ return o.bout!=null?'Fight · '+bouts[o.bout].name:o.race!=null?'Chariot race':o.pair!=null?'Paired drills':'Supporting'
+}
+function cancelOrder(i){
+ const f=s.team[i],id=f.order.support??identity(f)
+ for(const g of s.team)if(identity(g)===id||g.order?.support===id){delete g.order;delete g.plan}
+ render()
+}
+function runOrders(){
+ if(!s.running||s.battle)return
+ const fighter=s.team.find(f=>f.order?.bout!=null)
+ if(fighter){
+   idx=s.team.indexOf(fighter)
+   const o=fighter.order
+   delete fighter.order
+   for(const g of s.team)if(g.order?.support===identity(fighter))delete g.order
+   chosenStyle=o.style;offers=o.offer?[o.offer]:[];ticket=offers.length-1;stake=o.stake
+   begin(o.bout)
+   if(s.battle)return
+   delete fighter.plan
+   return runOrders()
+ }
+ for(const f of s.team){
+   const o=f.order
+   if(!o||o.support!=null)continue
+   idx=s.team.indexOf(f);delete f.order
+   if(o.pair!=null){
+     const j=s.team.findIndex(g=>identity(g)===o.pair)
+     delete s.team[j].order;bond(j)
+   }else race(o.race)
+ }
+ idx=0;page='Plan';endPeriod()
+}
+

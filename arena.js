@@ -51,7 +51,7 @@ function enter(i) {
     <details><summary>${classes[f.i][4]}</summary><p>${classes[f.i][5]} Skills recharge after two rounds.</p></details>
     <div><small>Fighting style</small><div class="row styles">${styles.map((st,j)=>btn(st.name,'chooseStyle('+i+','+j+')')).join('')}</div></div>
     <div id="forecast"></div>${snippets("options",i)}
-    <div class="row spread wrap"><p class="${b.safe?'':'danger'}">${b.safe?'Defeat leaves you at 1 HP.':'Permanent death on defeat.'}</p>${btn(V>=38?'Begin fight '+metric('bolt',30):'Begin fight · 30 energy','begin('+i+')','primary')}</div>`)
+    <div class="row spread wrap"><p class="${b.safe?'':'danger'}">${b.safe?'Defeat leaves you at 1 HP.':'Permanent death on defeat.'}</p>${btn(V>=40?'Schedule fight ':V>=38?'Begin fight '+metric('bolt',30):'Begin fight · 30 energy','begin('+i+')','primary')}</div>`)
   chooseStyle(i,chosenStyle)
 }
 function chooseStyle(i,j) {
@@ -75,6 +75,14 @@ function begin(i) {
   const f=s.team[idx]
   if(s.battle||!f||acted(f)||f.en<30||s.fame<bouts[i].req) return
   if(bouts[i].size&&squad(f,i).allies.length<bouts[i].size-1)return
+  if(V>=40&&!s.running){
+    if(s.team.some(g=>g.order?.bout===i))return notify('Already scheduled')
+    const allies=squad(f,i).allies||[]
+    if(allies.some(a=>a.order))return notify('An ally is busy')
+    f.order={bout:i,style:chosenStyle,stake,offer:offers[ticket],cost:ticket>=0?stake:0}
+    for(const a of allies)s.team.find(g=>identity(g)===identity(a)).order={support:identity(f)}
+    return openPlan(idx)
+  }
   startAction(f,'Fight','Alert')
   $('toast').className=''
   f.en-=30
@@ -221,7 +229,7 @@ function fightView(b) {
   return `<div class="fight">
     <div class="row spread wrap topFight"><div><small class="gold">Day ${b.day} · ${bout.city} · ${bout.type}</small>
     <h2>${done?b.title:'Arena'}</h2></div>
-    <div id="playback">${done?'<div class="row">'+btn('Records',"go('Records')")+btn('Arena',"go('Arena')")+btn('Ludus',"go('Ludus')",'primary')+'</div>':playback()}</div></div>
+    <div id="playback">${done&&s.running?btn('Continue','runOrders()','primary'):done?'<div class="row">'+btn('Records',"go('Records')")+btn('Arena',"go('Arena')")+btn('Ludus',"go('Ludus')",'primary')+'</div>':playback()}</div></div>
     <section class="stage">${art(-1,true)}
       ${duelist('ally',f.i,f.name,classes[f.i][0]+' · Lvl '+level(f),e?.hp??f.hp,f.max)}
       <div class="versus">${icon('Arena')}<small id="round">Round ${e?.round||1}</small>

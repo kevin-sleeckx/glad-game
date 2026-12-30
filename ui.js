@@ -61,7 +61,7 @@ function notify(text) {
   toastTimer=setTimeout(()=>$('toast').className='',2300)
 }
 function go(p,i=idx) {
-  if(s.battle) return
+  if(s.battle||s.running) return
   $('toast').className=''
   page=p
   idx=i
@@ -222,7 +222,7 @@ function settleDay() {
 }
 function header() {
   const battle=!!s.battle,active=battle||['Records','Result'].includes(page)?'Arena':page==='Chronicle'?'Ludus':page
-  if(V>=38)return compactHeader(battle,active)
+  if(V>=38)return compactHeader(battle||s.running,active)
   return '<header><div class="brand">'+icon('helmet')+'LUDUS</div>'+btn('V'+V+(practiceMode?' · Practice':' · Versions'),'versions()','version',battle)+
     [['sun','Day',s.day],['gold','Gold',s.gold],['fame','Fame',s.fame]].map(([k,t,n])=>'<div class="row">'+icon(k)+'<div><small>'+t+'</small>'+n+'</div></div>').join('')+
     btn(icon('moon')+' End day','night()','primary',battle)+'</header><div class="bar"><nav>'+
@@ -237,7 +237,7 @@ function render(animate=false) {
   app.innerHTML=header()+'<main class="'+(animate?'fade':'')+'">'+
     (storageOK?'':'<p class="danger">Browser storage unavailable. Progress lasts until you close this page.</p>')+
     (s.champ&&!s.battle?'<small class="gold">♛ Champions of Rome</small>':'')+
-    (s.battle?fightView(s.battle):views[page]())+
+    (s.battle?fightView(s.battle):s.running?fightView(s.records[0]):views[page]())+
     (s.battle||V>=38?'':'<footer>'+btn('New campaign','resetGame()','plain')+'</footer>')+'</main>'
   if($('events')) $('events').scrollTop=$('events').scrollHeight
 }

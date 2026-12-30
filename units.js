@@ -260,6 +260,10 @@ function connection(f,g){return [f.i,g.i].sort((a,b)=>a-b).join('-')}
 function bond(j){
   const f=s.team[idx],g=s.team[j],k=connection(f,g)
   if(acted(f)||acted(g)||f===g||f.en<15||g.en<15)return
+  if(V>=40&&!s.running){
+    f.order={pair:identity(g)};g.order={support:identity(f)}
+    return openPlan()
+  }
   startAction(f,'Paired drills','Connected')
   startAction(g,'Paired drills','Connected')
   s.bonds[k]=Math.min(3,(s.bonds[k]||0)+1)
@@ -382,6 +386,10 @@ const raceTeams=['Reds','Blues','Greens']
 function race(mode) {
   const f=s.team[idx]
   if(!f||acted(f)||s.gold<10||f.en<25||s.race?.day===s.day)return
+  if(V>=40&&!s.running){
+    if(s.team.some(g=>g.order?.race!=null))return notify('Race already scheduled')
+    f.order={race:mode,cost:10};return openPlan()
+  }
   startAction(f,'Chariot race','Excited')
   f.en-=25;s.gold-=10
   const runners=['Ash',...raceTeams],lengths=[0,0,0,0],laps=[]
@@ -780,3 +788,5 @@ unit(39,'Four-part days','Plan morning, afternoon, evening and night separately.
     }
   }
 })
+
+unit(40,'Orders','Schedule fights and drills. Advance time to resolve fights first.',{page:'Ludus',})

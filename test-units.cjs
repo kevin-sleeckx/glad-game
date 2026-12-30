@@ -16,7 +16,7 @@ function load(v,practice=false){
   assert.equal(run('V'),v)
   return run
 }
-const max=Number(process.argv[2]||39)
+const max=Number(process.argv[2]||40)
 for(let n=2;n<=max;n++){
   for(const practice of [false,true]){
     const run=load(n,practice)
@@ -25,7 +25,7 @@ for(let n=2;n<=max;n++){
       for (let i=2;i<=V;i++)openUnit(i)
       for(const p of ['Arena','Ludus','Gladiators','Market','Upgrades'])go(p)
       for(let i=0;i<5;i++){if(s.incident!=null)decide(0);night()}
-      enter(0);begin(0);skip()
+      enter(0);begin(0);if(V>=40){decide(0);openPlan();endPeriod()}skip();if(V>=40)runOrders()
       if(s.records.length!==1)throw Error('Missing fight record')
       versions()`)
     assert.equal(load(n,practice)('s.records.length'),1)
