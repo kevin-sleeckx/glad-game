@@ -646,3 +646,5 @@ unit(33,'Achievements','Meet ten milestones. Each awards 15 gold once and remain
   panel:()=>'<p>'+s.badges.length+' of '+milestones.length+' unlocked</p>'+
     milestones.map(([title,desc],i)=>item(title,desc,s.badges.includes(i)?'Awarded':'+15 gold',icon(s.badges.includes(i)?'fame':'lock'))).join('')
 })
+
+unit(34,'Trade confirmations','Review prices and remaining gold before you commit. Sell equipped items in the armory.',{page:'Market'})

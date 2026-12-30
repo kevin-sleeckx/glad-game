@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const code=['engine','units','release','ui','arena'].map(n=>fs.readFileSync(n+'.js','utf8')).join('\n')
 const games=new Map()
 function load(v,practice=false){
-  const div={style:{},querySelector(){},querySelectorAll(){return []},close(){},showModal(){},scrollIntoView(){},animate(){}}
+  const div={style:{},querySelector(){},querySelectorAll(){return []},close(){this.open=false},showModal(){this.open=true},scrollIntoView(){},animate(){}}
   const scope={document:{getElementById:()=>div},window:{scrollTo(){}},
     location:{search:'?v='+v+(practice?'&practice=1':'')},
     localStorage:{getItem:k=>games.get(k)??null,setItem:(k,val)=>games.set(k,val)},
@@ -16,7 +16,7 @@ function load(v,practice=false){
   assert.equal(run('V'),v)
   return run
 }
-const max=Number(process.argv[2]||33)
+const max=Number(process.argv[2]||34)
 for(let n=2;n<=max;n++){
   for(const practice of [false,true]){
     const run=load(n,practice)
@@ -33,7 +33,7 @@ for(let n=2;n<=max;n++){
 }
 assert.equal(games.size,(max-1)*2)
 console.log('Campaign and practice versions through',max,'OK')
-if(max!==33)process.exit(0)
+if(max<33)process.exit(0)
 games.clear()
 const run=load(33,true)
 const check=(src)=>assert.ok(run(src),src)
@@ -69,3 +69,15 @@ check('classes.length===11 && classes.every((c,i)=>simulate(fighterStats(recruit
 check('s.legacy.wins>0 && s.badges.length>0')
 check('s.champ=true;succession();s.legacy.generation===2&&s.badges.includes(9)')
 console.log('Mechanics checks passed')
+if(max>=34){
+  const tradeTest=load(34)
+  assert.ok(tradeTest(`
+    s.gold=500
+    buy(1,0);cancelTrade();confirmTrade()
+    s.gold===500&&!s.team[0].w`))
+  assert.ok(tradeTest('buy(1,0);confirmTrade();confirmTrade();s.team[0].w===3&&s.gold===500-price(35)'))
+  assert.ok(tradeTest('offerSale(0);cancelTrade();s.team[0].w===3'))
+  assert.ok(tradeTest('offerSale(0);confirmTrade();!s.team[0].w&&s.gold===500-price(35)+Math.floor(price(35)/2)'))
+  assert.ok(tradeTest("service('hire',1);confirmTrade();employed(1)"))
+  assert.ok(tradeTest('buy(2,1);confirmTrade();has(1)'))
+}

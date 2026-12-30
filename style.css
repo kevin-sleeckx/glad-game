@@ -272,3 +272,6 @@ dialog .choice a:hover{color:white}
  .version{font-size:11px}
  .info .stats{line-height:1.55}
 }
+.quote{border-block:1px solid var(--line);padding:14px 0}
+.quote .row{margin-top:10px;font:14px Arial}
+.quote svg:not(.art){width:17px;height:17px}

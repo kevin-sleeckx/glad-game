@@ -12,7 +12,13 @@ scroll:'M3 6Q3 2 6 2H21V16H9V19Q9 22 6 22T3 19H6V6Z M10 7H17M10 11H16M6 22H18Q21
 moon:'M20 16A10 10 0 0 1 8 3A10 10 0 1 0 20 16Z',shield:'M12 2L21 6Q21 18 12 22Q3 18 3 6Z'}
 paths.Council=paths.scroll
 const icon=k=>'<svg viewBox="0 0 24 24" fill="'+(k=='helmet'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-const btn=(label,action,c='',off=false)=>`<button class="${c}" onclick="${action}" ${off?'disabled':''}>${label}</button>`
+function buttonAction(action) {
+  if(V<34)return action
+  const paid=/^(hire|auctionBid|treat|mend|assess|manumit|feast|cheer|support)\(([0-9,]*)\)$/.exec(action)
+  if(!paid)return action
+  return "service('"+paid[1]+"'"+(paid[2]?','+paid[2]:'')+")"
+}
+const btn=(label,action,c='',off=false)=>`<button class="${c}" onclick="${buttonAction(action)}" ${off?'disabled':''}>${label}</button>`
 const buildings=[['Barracks',80,'House two additional fighters'],['Practice yard',55,'Double practice gains'],['Infirmary',70,'Recover 25 more health each night'],['Kitchen',65,'Recover 25 more energy each night'],['Forge',120,'All weapons deal 4 more damage'],['Shrine',130,'Gain 5 extra fame per victory'],['Merchant stalls',150,'Earn 15 extra gold each night'],['Stone villa',240,'All fighters gain 3 armor']]
 const shops=[['Iron gladius','w',3,35],['Steel blade','w',7,95],['Masterwork spear','w',12,190],['Leather vest','g',2,40],['Bronze cuirass','g',5,115],['Imperial armor','g',9,210]]
 const key=(V===2?'ludus-ash-v1':'house-ash-'+V)+(practiceMode?'-practice':''),fresh=()=>({day:1,gold:120,fame:0,team:[recruit(0)],built:[],log:[[1,'Gladiators','Marcus, your oldest friend, joins you as your first gladiator.'],[1,'Ludus','You establish your ludus with a small tent on the outskirts of Capua.']]})
@@ -119,13 +125,23 @@ function market() {
   ${s.team.length>=cap()?'<p>Barracks full.</p>':''}
   ${f?`<div id="armory">${heading('Armory',statline(f),select())}</div>
     ${shops.map(([name,k,v,c],i)=>item(name,'+'+v+(k==='w'?' attack':' armor')+' · '+(f[k]===v?'Equipped':'Current bonus +'+f[k]),
+      V>=34&&f[k]===v?btn(salePrice(f,c)?'Sell · '+salePrice(f,c):'Repair first','offerSale('+i+')','',!salePrice(f,c)):
       btn(f[k]===v?icon('check')+' Equipped':price(c)+' gold','buy(1,'+i+')','',s.gold<price(c)||f[k]>=v),icon(k==='w'?'Arena':'shield'))).join('')}`:''}</div>`
 }
 function equip(i) {
   go('Market',i)
   $('armory').scrollIntoView()
 }
-function buy(type,i) {
+function buy(type,i,confirmed=false) {
+  if(s.battle)return
+  if(V>=34&&!confirmed){
+    const f=s.team[idx]
+    const [verb,title,desc,cost]=type===0?
+      ['Recruit',recruit(i).name,classes[i][0]+' · 5 gold of food nightly.',price(75)]:
+      type===1?['Buy',shops[i][0],f.name+' · +'+shops[i][2]+(shops[i][1]==='w'?' attack':' armor')+(f[shops[i][1]]?' · Replaces existing gear without a refund.':''),price(shops[i][3])]:
+      ['Build',buildings[i][0],buildings[i][2]+' · 2 gold upkeep nightly.',buildings[i][1]]
+    return trade('Confirm purchase',title,desc,-cost,()=>buy(type,i,true),verb)
+  }
   const f=s.team[idx]
   let cost=price(75),message
   if(type===0) {
@@ -155,8 +171,10 @@ function upgrades() {
     buildings.map(([n,c,d],i)=>item(n,d,btn(has(i)?icon('check')+' Built':c+' gold','buy(2,'+i+')','',has(i)||s.gold<c),icon('Upgrades'))).join('')+'</div>'
 }
 function popup(title,body) {
+  if(!body.includes('confirmTrade()'))pendingTrade=null
   modal.innerHTML='<div class="row spread"><h2>'+title+'</h2>'+btn('Close','modal.close()','plain')+'</div><div class="stack">'+body+'</div>'
   if(!modal.open) modal.showModal()
+  modal.scrollTop=0
 }
 const drills=[['Strength','a',30,1,'Attack'],['Defense','d',14,1,'Armor'],['Endurance','max',180,6,'Health']]
 const gain=(f,[,k,max,n])=>Math.max(0,Math.min(max-f[k],(has(1)?2:1)*n))
@@ -215,4 +233,55 @@ function render(animate=false) {
 }
 function resetGame() {
   if(!s.battle && confirm('Erase your saved house and begin again?')) {s=fresh();initUnits();go('Ludus',0)}
+}
+
+// A quote only commits from the confirm button. Closing the dialog discards it.
+let pendingTrade=null
+function trade(title,what,detail,change,commit,verb='Confirm') {
+  if(s.battle||s.gold+change<0)return
+  const balance=s.gold
+  pendingTrade=()=>{
+    if(s.gold!==balance||s.battle)return
+    commit()
+  }
+  popup(title,`<div class="quote"><h3>${what}</h3><p>${detail}</p>
+    <div class="row spread"><span>${change>0?'Receive':'Cost'}</span><b>${icon('gold')} ${Math.abs(change)}</b></div>
+    <div class="row spread"><span>Balance after</span><span>${icon('gold')} ${balance+change}</span></div></div>
+    <div class="row spread">${btn('Cancel','cancelTrade()')}${btn(verb,'confirmTrade()','primary')}</div>`)
+}
+function cancelTrade(){pendingTrade=null;modal.close()}
+function confirmTrade(){
+  if(!modal.open)return
+  const action=pendingTrade
+  cancelTrade()
+  action?.()
+}
+function salePrice(f,cost){return Math.floor(price(cost)*.5*f.condition/100)}
+function offerSale(i){
+  const f=s.team[idx],[name,k,v,c]=shops[i]
+  if(!f||f[k]!==v)return
+  const cash=salePrice(f,c)
+  if(!cash)return
+  trade('Confirm sale',name,f.name+' will unequip this item. Condition '+f.condition+'%.',cash,()=>{
+    if(f[k]!==v)return
+    f[k]=0
+    s.gold+=cash
+    report(f.name+' sold '+name+' for '+cash+' gold.')
+  },'Sell')
+}
+function service(kind,n,cost) {
+  const f=s.team[n]
+  const offers={
+    hire:()=>[employed(n)?'Dismiss':'Hire',posts[n][0],employed(n)?'Remove this perk and salary.':'Salary · 4 gold each night.',employed(n)?0:55,()=>hire(n)],
+    auctionBid:()=>['Bid',recruit(n).name,'Only a winning bid costs gold. One offer today.',cost,()=>auctionBid(n,cost)],
+    treat:()=>['Treat',f.name,'Clear the injury.',20,()=>treat(n)],
+    assess:()=>['Assess',f.name,'Reveal potential.',15,()=>assess(n)],
+    mend:()=>['Repair',f.name,'Restore all gear to 100%.',12,()=>mend(n)],
+    cheer:()=>['Buy gift',f.name,'Restore up to 25 morale.',10,()=>cheer(n)],
+    feast:()=>['Buy feast','Barracks','Reduce unrest by up to 35.',20,()=>feast()],
+    manumit:()=>['Grant freedom',f.name,'Award a wooden sword and gain 12 fame.',25,()=>manumit(n)],
+    support:()=>['Sponsor',parties[n][0],'Other factions lose one favor.',25,()=>support(n)]
+  }
+  const [verb,title,detail,amount,commit]=offers[kind]()
+  trade(verb+'?',title,detail,-amount,commit,verb)
 }
