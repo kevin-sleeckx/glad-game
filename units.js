@@ -307,3 +307,15 @@ unit(16,'Experience','Earn 20 XP per win, 10 per survived loss and 5 per drill. 
   panel:()=>forTeam((f,i)=>item(f.name+' · '+f.xp+' XP','Precision adds attack. Guard adds armor.',
     '<div class="row wrap">'+['precision','guard'].map(k=>btn(k+' '+f[k]+'/5','specialize('+i+",'"+k+"')",'',f.xp<30||f[k]>=5)).join('')+'</div>'))
 })
+
+function epithet(f){return f.renown>=100?'the Immortal':f.renown>=50?'the Lion':f.renown>=20?'the Bold':'the Unknown'}
+unit(17,'Reputation','Earn a name in the arena. Individual renown earns one extra gold per 10 points on every win.',{
+  refresh(){for(const f of s.team)f.renown??=5*f.x},
+  finish(b,f){
+    f.renown=Math.max(0,f.renown+(b.win?b.fame:-5))
+    const n=Math.floor(f.renown/10)
+    if(b.win&&n){s.gold+=n;b.extra=(b.extra||'')+' Renown +'+n+' gold.'}
+  },
+  card:f=>f.renown>=20?' · '+epithet(f):'',
+  panel:()=>forTeam(f=>item(f.name+' '+epithet(f),f.renown+' renown · '+Math.floor(f.renown/10)+' bonus gold per win','',portrait(f.i)))
+})
