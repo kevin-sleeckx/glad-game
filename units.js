@@ -166,3 +166,26 @@ unit(8,'Politics','Sponsor one faction per day. Two favor activates its perk. Op
   finish(b){if(b.win&&s.favor[0]>=2){s.fame+=4;b.extra=(b.extra||'')+' Senate bonus +4 fame.'}},
   panel:()=>parties.map(([n,d],i)=>item(n+' · '+s.favor[i]+' favor',d,btn('Sponsor · 25','support('+i+')','',s.lobbyDay===s.day||s.gold<25))).join('')
 })
+
+const cup=[]
+unit(9,'Tournaments','Win three consecutive nonlethal rounds with one fighter. Losing resets your bracket. Rest between bouts.',{
+  setup(){
+    ;['Quintus','Marcellus','Agrippa'].forEach((name,i)=>cup.push(addBout({city:'Capua Cup',name,pic:i+1,type:['Quarterfinal','Semifinal','Final'][i],hp:65+i*32,attack:14+i*6,gold:20+i*10,fame:5+i*4})))
+  },
+  init(){s.cup??={round:0,wins:0}},
+  refresh(){if(!s.team.some(f=>f.cupEntry))s.cup.round=0},
+  finish(b,f){
+    if(!cup.includes(b.i))return
+    f.cupEntry=b.win
+    s.cup.round=b.win?s.cup.round+1:0
+    if(s.cup.round===3){
+      s.cup.wins++;s.cup.round=0;f.cupEntry=false;s.gold+=120
+      b.extra=(b.extra||'')+' Capua Cup champion! +120 gold.'
+    }
+  },
+  panel(){
+    const entry=s.team.find(f=>f.cupEntry)
+    return '<p>Titles won · '+s.cup.wins+(entry?' · Entrant '+entry.name:' · Winner earns 120 extra gold')+'</p>'+
+      cup.map((id,j)=>item(bouts[id].type,bouts[id].name+' · '+bouts[id].hp+' HP',j===s.cup.round?scoutButton(id,entry&&entry!==s.team[idx]?'Select '+entry.name:'Compete',!!entry&&entry!==s.team[idx]):j<s.cup.round?'Won':'Locked',portrait(bouts[id].pic,true))).join('')
+  }
+})
