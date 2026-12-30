@@ -189,3 +189,15 @@ unit(9,'Tournaments','Win three consecutive nonlethal rounds with one fighter. L
       cup.map((id,j)=>item(bouts[id].type,bouts[id].name+' · '+bouts[id].hp+' HP',j===s.cup.round?scoutButton(id,entry&&entry!==s.team[idx]?'Select '+entry.name:'Compete',!!entry&&entry!==s.team[idx]):j<s.cup.round?'Won':'Locked',portrait(bouts[id].pic,true))).join('')
   }
 })
+
+function manumit(i){
+  const f=s.team[i]
+  if(f.free||f.x<3||s.gold<25)return
+  f.free=true;s.gold-=25;s.fame+=12
+  report(f.name+' earned a wooden sword and chose to stay as a free fighter. +12 fame.')
+}
+unit(10,'Freedom','After three wins, pay 25 gold for a wooden sword. Free fighters stay voluntarily and gain 2 attack.',{
+  power:f=>f.free?2:0,
+  card:f=>f.free?' · Free':'',
+  panel:()=>forTeam((f,i)=>item(f.name,f.x+' wins · '+(f.free?'Free fighter':'Earn 12 fame by granting freedom.'),btn(f.free?'Free':'Grant freedom','manumit('+i+')','',f.free||f.x<3||s.gold<25),portrait(f.i)))
+})
