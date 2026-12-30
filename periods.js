@@ -21,12 +21,12 @@ function offerCopy(){
   if(old.battle)return popup('Fight in progress','<p>Finish your V33 fight before copying this save.</p>'+btn('Versions','versions()'))
   const slot=practiceMode?'practice':'campaign'
   popup('Copy V33 '+slot+'?',`<p>Day ${old.day} · ${old.team.length} fighters · ${metric('gold',old.gold)}</p>
-    <p>Replace your V39 ${slot} with this house and begin the morning of day ${old.day}. Your V33 save stays intact.</p>
-    <div class="row spread">${btn('Cancel','settings()')+btn('Replace V39','copySave()','primary')}</div>`)
+    <p>Replace your V${V} ${slot} with this house and begin the morning of day ${old.day}. Your V33 save stays intact.</p>
+    <div class="row spread">${btn('Cancel','settings()')+btn('Replace V'+V,'copySave()','primary')}</div>`)
 }
 function copySave(){
   const old=previousSave()
-  if(!old||old.battle||s.battle||V!==39)return
+  if(!old||old.battle||s.battle||V<39)return
   s=old
   initUnits()
   contract()
@@ -376,5 +376,17 @@ function inventorySync(){
    const owned=s.inventory.filter(g=>g.owner===identity(f))
    f.condition=owned.length?Math.min(...owned.map(g=>g.condition)):100
  }
+}
+
+
+
+async function updateGame(){
+ let latest=releases.length-1
+ if(location.protocol.startsWith('http')){
+   try{latest=(await (await fetch('/health',{cache:'no-store'})).json()).latest||latest}
+   catch{return notify('Update check unavailable')}
+ }
+ if(latest<=V)return notify('V'+V+' is current')
+ location.href='?v='+latest+(practiceMode?'&practice=1':'')
 }
 

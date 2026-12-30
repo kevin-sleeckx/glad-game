@@ -40,6 +40,13 @@ function council() {
   const u=releases[focusUnit]?.panel?releases[focusUnit]:tabs[0]
   const groups=[['People',4,5,10,13,14,15,16,17],['Rome',3,8,9,18,20,22],['Estate',6,12,23,24,25,27,28,29],['History',30,32,33]]
   const active=groups.find(g=>g.includes(releases.indexOf(u)))
+  if(V>=48){
+    const id=releases.indexOf(u)
+    const choices=groups.map(([title,...ids])=>'<optgroup label="'+title+'">'+ids.map(n=>'<option value="'+n+'" '+(n===id?'selected':'')+'>'+releases[n].title+'</option>').join('')+'</optgroup>').join('')
+    return '<div class="stack"><div class="row spread wrap"><h2>House council</h2><select aria-label="Council business" onchange="openUnit(+this.value)">'+choices+'</select></div>'+
+    ([3,9,14,18,20,22].includes(id)&&s.team.length?select():'')+
+    '<details><summary>Rules</summary><p>'+(id===9?'Win three rounds. Crowd favor determines mercy.':u.hint)+'</p></details>'+u.panel()+'</div>'
+  }
   const sections=groups.map(([name,...ids])=>{
     const first=ids.find(i=>i<=V)
     return first?btn(name,'openUnit('+first+')',name===active[0]?'picked':'plain'):''
@@ -810,3 +817,5 @@ unit(47,'Armory','Favorite one daily offer. Buy into storage and assign weapons 
  for(const f of s.team)for(const k of ['w','g'])if(f[k])s.inventory.push({i:stock.findIndex(a=>a[1]===k&&a[2]===f[k]),owner:identity(f),condition:f.condition??100})
  }
 },daily:restock,refresh:inventorySync,finish(b,f){for(const g of s.inventory)if(g.owner===identity(f))g.condition=Math.max(0,g.condition-20)}})
+
+unit(48,'House council','Select a council topic. Only fighter-specific tasks ask for a participant. Check Update in the header.',{page:'Ludus',})

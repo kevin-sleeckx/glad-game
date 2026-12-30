@@ -446,3 +446,26 @@ details[open] summary{margin-bottom:5px}
 svg[data-tip]{cursor:help}
 .explain{position:fixed;top:24%;left:50%;transform:translateX(-50%);background:#392d20;border:1px solid #e4b760;color:white;padding:9px 14px;border-radius:6px;z-index:90;pointer-events:none;font:14px Arial}
 
+
+
+.modern+ .bar nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+.modern+ .bar nav button{padding-inline:0;gap:4px;flex-direction:column}
+.modern~main .task .row{flex-wrap:wrap}
+.modern~main .task .grow{min-width:76px}
+.modern~main .task select{max-width:100%}
+.modern~main .armory select{max-width:100%}
+.modern~main .entry{flex-wrap:wrap}
+.modern~main .tag{white-space:normal}
+.modern~main .stack select{max-width:100%}
+.modern~main .lineup .metric{margin-left:3px}
+.modern~main .panel{min-width:0}
+@media(max-width:600px){
+ .modern+ .bar nav button{font-size:clamp(7px,2.1vw,10px);letter-spacing:0}
+ .modern button{padding-inline:5px;font-size:10px}
+ .compactHead.modern .brand{width:auto;font-size:16px;letter-spacing:1px}
+ .modern~main .item{flex-wrap:wrap}
+ .modern~main .slim .info{min-width:0}
+ .modern~main .metrics{margin-bottom:4px}
+ .modern~main .vitals{gap:7px}
+}
+

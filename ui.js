@@ -340,7 +340,7 @@ function settings(){
   pauseForHelp()
   popup('Options',`<div class="row">${btn(icon('help')+' Help · all icons','guide(true)')}</div>
     <label class="row spread option">Show corner help<input type="checkbox" ${shortcut?'checked':''} onchange="switchGuide(this.checked)"></label>
-    ${V===39&&!s.battle&&previousSave()?btn('Copy V33 save','offerCopy()'):''}
+    ${V>=39&&!s.battle&&previousSave()?btn('Copy V33 save','offerCopy()'):''}
     ${s.battle?'<p>Fight paused. Close and tap Resume to continue.</p>':'<div class="row spread">'+btn('Versions','versions()')+btn('New campaign','resetGame()','plain')+'</div>'}`)
 }
 function guide(back=false){
@@ -349,9 +349,10 @@ function guide(back=false){
     '<section><small>'+group+'</small><div class="guideGrid">'+Object.entries(items).map(([k,label])=>'<div>'+icon(k)+label+'</div>').join('')+'</div></section>').join(''))
 }
 function compactHeader(battle,active){
-  return `<header class="compactHead">
+  return `<header class="compactHead ${V>=48?'modern':''}">
     <div class="brand">${icon('helmet')}LUDUS</div>
     <button class="version" aria-label="Versions" onclick="versions()" ${battle?'disabled':''}>V${V}${practiceMode?' · P':''}</button>
+    ${V>=48?btn('Update','updateGame()','plain',battle):''}
     <div class="wallet">${metric('sun',s.day)+(V>=39?'<span class="phaseCaption">'+phaseName()+'</span>':'')+metric('gold',s.gold)+metric('fame',s.fame)}</div>
     <button aria-label="Options" title="Options" onclick="settings()" class="plain">${icon('options')}</button>
     ${btn(V>=39?icon('rounds')+' Plan':icon('moon')+' End day','night()','primary',battle)}
