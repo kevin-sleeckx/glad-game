@@ -583,3 +583,31 @@ unit(31,'Seven additional classes','Recruit one of seven specialists in the mark
     )
   }
 })
+
+unit(32,'Legacy','Every victory, fallen fighter, title and champion is remembered in the house archives. Pass the school to an heir after conquering Rome.',{
+  init(){s.legacy??={generation:1,wins:0,losses:0,deaths:[],honors:[],best:0}},
+  finish(b,f){
+    const l=s.legacy
+    if(b.win){
+      l.wins++
+      l.best=Math.max(l.best,f.x)
+      if(b.snapshot.final)l.honors.push('Day '+s.day+' · '+f.name+' '+epithet(f)+' conquered Rome.')
+    }else{
+      l.losses++
+      if(!b.snapshot.safe)l.deaths.push('Day '+s.day+' · '+f.name+' · '+f.x+' wins · Fell to '+b.snapshot.name)
+    }
+  },
+  panel(){
+    const l=s.legacy
+    return item('Generation '+l.generation,l.wins+' wins · '+l.losses+' defeats · Best career '+l.best+' wins · '+s.cup.wins+' cups this generation',btn('Succession','succession()','',!s.champ))+
+      item('Hall of fame',l.honors.slice().reverse().join('<br>')||'No champions yet.')+
+      item('Memorial',l.deaths.slice().reverse().join('<br>')||'No fighters lost.')
+  }
+})
+function succession(){
+  if(!s.champ||!confirm('Start over with a tent, Marcus and 200 gold? Your archives and achievements carry forward.'))return
+  const {legacy,badges}=s
+  legacy.generation++
+  s={...fresh(),legacy,badges,gold:200,prepared:true}
+  initUnits();go('Ludus',0)
+}
