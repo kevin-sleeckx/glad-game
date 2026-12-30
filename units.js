@@ -109,3 +109,13 @@ unit(4,'Injuries','Taking 20 damage risks a strain. At 45 damage a fracture is c
   panel:()=>forTeam((f,i)=>item(f.name,f.hurt?f.hurt+' days left · −4 attack':'Fit',btn('Treat · 20','treat('+i+')','',!f.hurt||s.gold<20),portrait(f.i)))
 })
 function treat(i){s.gold-=20;s.team[i].hurt=0;report(s.team[i].name+' is fit to fight.')}
+
+const traits=[['Brave',2,0],['Reckless',4,-2],['Cautious',-1,3],['Stoic',0,2]]
+unit(5,'Personalities','Each temperament changes attack and armor. Compare recruits before buying.',{
+  power:f=>traits[f.i%4][1],defense:f=>traits[f.i%4][2],
+  card:f=>' · '+traits[f.i%4][0],
+  panel:()=>classes.map((c,i)=>{
+    const [name,a,d]=traits[i%4]
+    return item(recruit(i).name+' · '+name,c[0]+' · Attack '+(a>=0?'+':'')+a+' · Armor '+(d>=0?'+':'')+d,'',portrait(i))
+  }).join('')
+})
