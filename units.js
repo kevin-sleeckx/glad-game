@@ -442,3 +442,9 @@ unit(23,'Food and upkeep','Each fighter eats 5 gold of food per night. Each upgr
   home:()=>item('Treasury',expenses()+' due tonight · '+s.arrears+' overdue',btn('Ledger','openUnit(23)')),
   panel:()=>item('Nightly expenses · '+expenses(),'Food '+s.team.length*5+' · Maintenance '+s.built.length*2+' · Wages '+bonuses('wage')+'<br>Overdue · '+s.arrears,btn('Pay arrears','settleBills()','',!s.arrears||!s.gold))
 })
+
+unit(24,'Staff salaries','Each staff member earns 4 gold nightly. Dismiss specialists before dusk to reduce expenses.',{
+  short:'Payroll',
+  wage:()=>4*s.staff.length,
+  panel:()=>item('Payroll · '+4*s.staff.length+' gold',s.staff.map(i=>posts[i][0]).join(' · ')||'No employees',btn('Manage staff','openUnit(6)'))
+})
