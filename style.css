@@ -275,3 +275,7 @@ dialog .choice a:hover{color:white}
 .quote{border-block:1px solid var(--line);padding:14px 0}
 .quote .row{margin-top:10px;font:14px Arial}
 .quote svg:not(.art){width:17px;height:17px}
+#book{border-block:1px solid var(--line);padding:10px 0}
+#book>select{margin-top:7px;width:100%;text-transform:none;font-size:14px}
+#slip:not(:empty){margin-top:8px;color:var(--gold)}
+#forecast{color:var(--muted)}

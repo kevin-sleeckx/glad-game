@@ -151,10 +151,11 @@ let stake=0
 unit(7,'Betting','Scout a fight and optionally stake house gold. A win returns double your stake.',{
   page:'Arena',
   scout(){stake=0},
-  options:()=>'<label class="row spread">Bet on your fighter <select aria-label="Stake" onchange="stake=+this.value">'+[0,5,15,30].filter(n=>n<=s.gold).map(n=>'<option value="'+n+'">'+(n?n+' gold':'No bet')+'</option>').join('')+'</select></label><p>In-game gold only. Win to receive twice the stake.</p>',
-  begin(b){b.stake=Math.min(s.gold,stake);s.gold-=b.stake;stake=0},
+  options:()=>V>=35?'<div id="book"></div>':'<label class="row spread">Bet on your fighter <select aria-label="Stake" onchange="stake=+this.value">'+[0,5,15,30].filter(n=>n<=s.gold).map(n=>'<option value="'+n+'">'+(n?n+' gold':'No bet')+'</option>').join('')+'</select></label><p>In-game gold only. Win to receive twice the stake.</p>',
+  begin(b){if(V>=35)return bookTicket(b);b.stake=Math.min(s.gold,stake);s.gold-=b.stake;stake=0},
   finish(b){
     if(!b.stake)return
+    if(b.bet)return settleTicket(b)
     if(b.win)s.gold+=2*b.stake
     b.extra=(b.extra||'')+' Bet '+(b.win?'won':'lost')+' · '+b.stake+' gold.'
   }
@@ -648,3 +649,66 @@ unit(33,'Achievements','Meet ten milestones. Each awards 15 gold once and remain
 })
 
 unit(34,'Trade confirmations','Review prices and remaining gold before you commit. Sell equipped items in the armory.',{page:'Market'})
+
+// Quote before rolling the actual fight. Only offer outcomes with two plausible sides.
+let offers=[],ticket=-1
+function predictions(f,bout,style) {
+  let seed=381475
+  const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  const sample=Array.from({length:240},()=>simulate(f,bout,style,rng,{},true))
+  const board=[]
+  function pair(field,limit,a,b) {
+    const rate=sample.filter(t=>t[field]<=limit).length/sample.length
+    if(rate<.22||rate>.78)return
+    for(const [side,label,p] of [[true,a,rate],[false,b,1-rate]]){
+      board.push({field,limit,side,label,odds:Math.floor(92/p)})
+    }
+  }
+  const wins=sample.filter(t=>t.win).length/sample.length
+  if(wins>=.22&&wins<=.78) board.push({field:'win',limit:0,side:true,label:'Win the bout',odds:Math.floor(92/wins)})
+  for(const field of ['rounds','taken']){
+    const values=sample.map(t=>t[field]).sort((a,b)=>a-b)
+    const limit=values[values.length/2]
+    const cut=limit===values.at(-1)?limit-1:limit
+    const unit=field==='taken'?'damage taken':'rounds'
+    pair(field,cut,cut+' or fewer '+unit,(cut+1)+'+ '+unit)
+  }
+  return board
+}
+function drawBook(i) {
+  offers=predictions(squad(s.team[idx],i),bouts[i],chosenStyle)
+  ticket=-1;stake=0
+  $('book').innerHTML=offers.length&&s.gold>=5?`<div class="row spread"><small>Wager · optional</small>
+    <select aria-label="Stake" onchange="stake=Number(this.value);showTicket()">
+      ${[5,15,30].filter(n=>n<=s.gold).map(n=>'<option value="'+n+'">'+n+' gold</option>').join('')}</select></div>
+    <select aria-label="Prediction" onchange="pickTicket(Number(this.value))"><option value="-1">No bet</option>
+      ${offers.map((q,k)=>'<option value="'+k+'">'+q.label+' · '+(q.odds/100).toFixed(2)+'×</option>').join('')}</select>
+    <div id="slip" class="label"></div>`:'<div class="label">'+(s.gold<5?'Wagers require 5 gold.':'No competitive markets for this matchup.')+'</div>'
+}
+function pickTicket(n){
+  ticket=n
+  stake=Number(modal.querySelector('[aria-label="Stake"]').value)
+  showTicket()
+}
+function showTicket(){
+  const q=offers[ticket]
+  $('slip').textContent=q?'Profit +'+(Math.floor(stake*q.odds/100)-stake)+' gold · Risk '+stake+' gold':''
+}
+function bookTicket(b){
+  const q=offers[ticket]
+  if(q&&[5,15,30].includes(stake)&&s.gold>=stake){
+    b.bet={...q,returnGold:Math.floor(q.odds*stake/100)}
+    b.stake=stake
+    s.gold-=stake
+  }
+  offers=[];ticket=-1;stake=0
+}
+function settleTicket(b){
+  const q=b.bet
+  const outcome=q.field==='win'?b.win:b[q.field]<=q.limit
+  q.won=outcome===q.side
+  if(q.won)s.gold+=q.returnGold
+  b.betNet=(q.won?q.returnGold:0)-b.stake
+  b.extra=(b.extra||'')+' '+q.label+' · '+(q.won?'+':'')+b.betNet+' gold.'
+}
+unit(35,'The bookmaker','Predict a result, duration or damage total. Odds include your stake. Changes to style clear the bet.',{page:'Arena'})

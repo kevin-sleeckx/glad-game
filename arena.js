@@ -57,6 +57,11 @@ function enter(i) {
 function chooseStyle(i,j) {
   chosenStyle=j
   modal.querySelectorAll('.styles button').forEach((el,k)=>el.setAttribute('aria-pressed',j===k))
+  if(V>=35){
+    $('forecast').textContent=styles[j].desc
+    drawBook(i)
+    return
+  }
   const wins=estimate(squad(s.team[idx],i),bouts[i],j)
   $('forecast').innerHTML=`<p>${styles[j].desc}</p><div class="forecast"><small>Scouting estimate</small>
     <span class="${wins<50?'danger':'gold'}">${wins} wins in 100 simulations</span></div>`

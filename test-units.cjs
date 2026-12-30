@@ -16,7 +16,7 @@ function load(v,practice=false){
   assert.equal(run('V'),v)
   return run
 }
-const max=Number(process.argv[2]||34)
+const max=Number(process.argv[2]||35)
 for(let n=2;n<=max;n++){
   for(const practice of [false,true]){
     const run=load(n,practice)
@@ -80,4 +80,13 @@ if(max>=34){
   assert.ok(tradeTest('offerSale(0);confirmTrade();!s.team[0].w&&s.gold===500-price(35)+Math.floor(price(35)/2)'))
   assert.ok(tradeTest("service('hire',1);confirmTrade();employed(1)"))
   assert.ok(tradeTest('buy(2,1);confirmTrade();has(1)'))
+}
+if(max>=35){
+  const bet=load(35)
+  assert.ok(bet("enter(0);offers.length>0&&offers.every(q=>q.field!=='win')"))
+  assert.ok(bet("ticket=0;stake=15;chooseStyle(0,1);ticket===-1&&!stake"))
+  assert.ok(bet("ticket=0;stake=15;begin(0);s.gold===105&&s.battle.bet.returnGold>15"))
+  assert.ok(bet("skip();const paid=s.gold;skip();s.gold===paid&&Number.isInteger(s.records[0].betNet)"))
+  assert.ok(bet(`const trial={stake:5,bet:{field:'rounds',limit:4,side:false,returnGold:12},rounds:5}
+    settleTicket(trial);trial.betNet===7`))
 }
