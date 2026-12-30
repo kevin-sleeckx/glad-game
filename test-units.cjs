@@ -1,7 +1,7 @@
 const vm=require('node:vm')
 const fs=require('node:fs')
 const assert=require('node:assert/strict')
-const code=['engine','units','release','ui','arena'].map(n=>fs.readFileSync(n+'.js','utf8')).join('\n')
+const code=['engine','units','release','ui','periods','arena'].map(n=>fs.readFileSync(n+'.js','utf8')).join('\n')
 const games=new Map()
 function load(v,practice=false){
   const div={style:{},querySelector(){},querySelectorAll(){return []},close(){this.open=false},showModal(){this.open=true},scrollIntoView(){},animate(){}}
@@ -16,7 +16,7 @@ function load(v,practice=false){
   assert.equal(run('V'),v)
   return run
 }
-const max=Number(process.argv[2]||38)
+const max=Number(process.argv[2]||39)
 for(let n=2;n<=max;n++){
   for(const practice of [false,true]){
     const run=load(n,practice)
@@ -108,4 +108,57 @@ if(max>=38){
   assert.ok(help("switchGuide(false);!shortcut"))
   assert.ok(load(38)("!shortcut"))
   assert.ok(help("settings();guide(true);modal.innerHTML.includes('Crowd favor')"))
+}
+if(max>=39){
+  games.clear()
+  const day=load(39,true)
+  assert.ok(day(`openPlan();s.team[1].hp=70;s.team[1].hurt=2;s.team[2].morale=50
+    setTask(0,'strength');setTask(1,'recover');setTask(2,'fun')
+    endPeriod();s.phase===1&&s.day===1&&s.gold===1800&&s.team[0].a===24&&s.team[0].en===70&&s.team[0].morale===51&&s.team[0].xp===125&&s.team[1].hp===95&&s.team[1].hurt===1&&s.team[2].morale===70`))
+  assert.ok(day(`setTask(1,'defense');setTask(0,'fight');enter(0);begin(0);s.battle&&s.team[1].plan==='defense'`))
+  const resume=load(39,true)
+  assert.ok(resume(`skip();begin(0);race(0);bond(1);!s.battle&&!s.race&&!s.team[1].action&&acted(s.team[0])`))
+  assert.ok(resume(`openPlan();endPeriod();s.phase===2&&s.team[1].d===11&&s.lastPeriod.rows[0].label==='Fight'`))
+  assert.ok(resume(`s.team.forEach(f=>f.en=100);begin(formations[1]);skip();s.team.every(acted)`))
+  assert.ok(resume(`openPlan();endPeriod();s.phase===3&&s.day===1`))
+  assert.ok(resume(`endPeriod();page==='Council'&&s.day===1&&s.phase===3`))
+  assert.ok(resume(`decide(0);openPlan();const cash=s.gold;endPeriod();s.day===2&&s.phase===0&&s.gold===cash+5-expenses()&&s.sponsor.day===2`))
+  assert.ok(resume(`s.team[0].hp=1;begin(1);skip();s.fallen.length===1`))
+}
+if(max>=39){
+  games.clear()
+  const runCampaign=load(39)
+  // Follow the normal economy from the tent to Rome with deterministic combat rolls.
+  assert.ok(runCampaign(`
+    function finishPlan(choice){
+      if(s.phase===3&&s.incident!=null)decide(0)
+      openPlan()
+      if(choice)setTask(0,choice)
+      endPeriod()
+      modal.close()
+    }
+    const lead=s.team[0]
+    buy(2,1);confirmTrade()
+    for(const choice of drillsByPlan){
+      for(let j=0;j<40&&gain(lead,drills[drillsByPlan.indexOf(choice)]);j++){
+        if(lead.en<30||s.unrest>75||lead.morale<50)finishPlan(lead.en<30?'rest':'fun')
+        else finishPlan(choice)
+      }
+    }
+    for(const id of [0,0,1,1,2,2,3,7,4,5,6]){
+      if(bouts[id].req>s.fame)throw Error('Missing arena unlock '+id)
+      if(!lead.g&&s.gold>=price(210)){buy(1,5);confirmTrade()}
+      if(!lead.w&&s.gold>=price(190)){buy(1,2);confirmTrade()}
+      if(lead.condition<40&&s.gold>=12){service('mend',0);confirmTrade()}
+      for(let n=0;n<10&&(lead.hp<lead.max||lead.en<30||lead.hurt);n++){
+        finishPlan(lead.hp<lead.max||lead.hurt?'recover':'rest')
+      }
+      while(lead.xp>=30&&lead.guard<5)specialize(0,'guard')
+      begin(id)
+      skip()
+      if(!s.team.length||!s.records[0].win||s.records[0].i!==id)throw Error('Lost bout '+id)
+      finishPlan()
+    }
+    s.champ&&s.team.length===1&&s.legacy.wins===11`))
+  console.log('V39 campaign reached the Colosseum on day',runCampaign('s.day'))
 }

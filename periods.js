@@ -1,0 +1,181 @@
+// Activities resolve at the period boundary. Live sports reserve the fighter immediately.
+const periods=['Morning','Afternoon','Evening','Night']
+const activities={
+  rest:'Rest',recover:'Recover',fun:'Have fun',
+  strength:'Train strength',defense:'Train defense',endurance:'Train endurance',fight:'Fight'
+}
+const drillsByPlan=['strength','defense','endurance']
+if(V>=39){
+  buildings[2][2]='Heal 17 more HP with Recovery and 12 more at dawn'
+  buildings[3][2]='Recover 15 more energy at dawn'
+}
+function previousSave(){
+  try{
+    const old=JSON.parse(localStorage.getItem('house-ash-33'+(practiceMode?'-practice':'')))
+    if(Array.isArray(old?.team)&&Number.isInteger(old.day))return old
+  }catch{}
+}
+function offerCopy(){
+  const old=previousSave()
+  if(!old||s.battle)return
+  if(old.battle)return popup('Fight in progress','<p>Finish your V33 fight before copying this save.</p>'+btn('Versions','versions()'))
+  const slot=practiceMode?'practice':'campaign'
+  popup('Copy V33 '+slot+'?',`<p>Day ${old.day} · ${old.team.length} fighters · ${metric('gold',old.gold)}</p>
+    <p>Replace your V39 ${slot} with this house and begin the morning of day ${old.day}. Your V33 save stays intact.</p>
+    <div class="row spread">${btn('Cancel','settings()')+btn('Replace V39','copySave()','primary')}</div>`)
+}
+function copySave(){
+  const old=previousSave()
+  if(!old||old.battle||s.battle||V!==39)return
+  s=old
+  initUnits()
+  contract()
+  go('Ludus',0)
+  notify('V33 copied · Day '+s.day+' · Morning')
+}
+function acted(f){return V>=39&&!!f?.action}
+function phaseName(){return periods[s.phase]}
+function snapshot(f){
+  return {hp:f.hp,en:f.en,morale:f.morale,xp:f.xp,hurt:f.hurt||0,a:f.a,d:f.d,max:f.max}
+}
+function startAction(f,label,feeling){
+  if(V<39)return
+  f.action={label,before:snapshot(f)}
+  f.feeling=feeling
+  delete f.plan
+}
+function readyFor(f,choice){
+  if(!f||acted(f)||!Object.hasOwn(activities,choice))return false
+  const drill=drillsByPlan.indexOf(choice)
+  return drill>=0?f.en>=30&&gain(f,drills[drill])>0:choice!=='fight'||f.en>=30
+}
+function planFor(f){return readyFor(f,f.plan)?f.plan:'rest'}
+function activity(f,choice,preview=false){
+  const j=drillsByPlan.indexOf(choice)
+  if(j>=0){
+    const d=drills[j],amount=gain(f,d)
+    f[d[1]]+=amount
+    if(j===2)f.hp+=amount
+    if(preview){
+      f.xp+=5;mood(f,-9)
+      if(employed(1))f.en+=10
+    }else emit('drill',f,j)
+    f.en-=30
+    f.feeling=f.en<30?'Exhausted':'Focused'
+  }else if(choice==='rest'){
+    f.hp+=6
+    f.en+=s.phase===3?52:32
+    mood(f,4)
+    f.feeling='Rested'
+  }else if(choice==='recover'){
+    f.hp+=has(2)?42:25
+    f.en+=12
+    if(f.hurt)f.hurt--
+    mood(f,3)
+    f.feeling='Relieved'
+  }else if(choice==='fun'){
+    f.en+=8
+    mood(f,20)
+    if(!preview)s.unrest=Math.max(0,s.unrest-8)
+    f.feeling='Cheerful'
+  }
+  f.hp=Math.min(f.max,f.hp)
+  f.en=Math.min(f.en,100)
+}
+function changeIcons(before,f){
+  const after=snapshot(f)
+  return [['heart','hp'],['bolt','en'],['morale','morale'],['xp','xp'],['Arena','a'],['shield','d'],['injury','hurt']].map(([k,field])=>{
+    const change=after[field]-before[field]
+    return change?metric(k,signed(change)):''
+  }).join('')+(after.max!==before.max?' Max HP '+signed(after.max-before.max):'')
+}
+function timeStrip(){
+  return '<div class="timeStrip">'+periods.map((t,i)=>'<span '+(s.phase===i?'aria-current="step"':'')+'>'+t+'</span>').join('')+'</div>'
+}
+function openPlan(i){
+  if(s.battle)return
+  if(i!=null)idx=i
+  go('Plan')
+  if(i!=null)$('task'+i)?.scrollIntoView?.({block:'center'})
+}
+function setTask(i,value){
+  const f=s.team[i]
+  if(!readyFor(f,value))return
+  f.plan=value
+  if(value==='fight'){go('Arena',i);return}
+  render()
+}
+function exercise(i){
+  const f=s.team[i]
+  if(!acted(f))f.plan=drillsByPlan.find(choice=>readyFor(f,choice))||'rest'
+  openPlan(i)
+}
+function taskCard(f,i){
+  const done=acted(f),choice=planFor(f),card=done?f.action.label:activities[choice]
+  const future={...f}
+  if(!done&&choice!=='fight')activity(future,choice,true)
+  const controls=done?'<span class="tag">'+icon('check')+' '+card+'</span>':
+    '<select aria-label="Activity for '+f.name+'" onchange="setTask('+i+',this.value)">'+
+    Object.entries(activities).map(([k,t])=>'<option value="'+k+'" '+(choice===k?'selected':'')+' '+(!readyFor(f,k)?'disabled':'')+'>'+t+'</option>').join('')+'</select>'
+  const delta=done?changeIcons(f.action.before,f):changeIcons(snapshot(f),future)
+  const unrest=choice==='fun'?'−8':!f.free&&drillsByPlan.includes(choice)?'+18':''
+  const forecast=!done&&choice==='fight'?btn('Choose bout',"go('Arena',"+i+")",'primary'):
+    '<div class="metrics">'+(delta||'No stat change')+(unrest?' · '+unrest+' unrest':'')+'</div>'
+  return `<article id="task${i}" class="panel task">
+    <div class="row">${portrait(f.i)}<div class="grow">
+      <h3>${f.name}</h3><span class="label">${f.feeling}${f.hurt?' · Injured '+f.hurt+'d':''}</span></div>${controls}</div>
+    <div class="metrics">${metric('heart',f.hp+'/'+f.max)+metric('bolt',f.en)+metric('morale',f.morale)}</div>
+    <div class="outlook row spread wrap"><span>${done?'Completed':choice==='fight'?'Awaiting bout':future.feeling}</span>${forecast}</div>
+    </article>`
+}
+function planner(){
+  const pending=s.team.some(f=>!acted(f)&&planFor(f)==='fight')
+  const last=s.phase===3
+  const gate=last&&(s.insolvent?'Resolve debt':s.incident!=null?'Decide event':'')
+  return `<div class="stack">
+    ${heading('Day '+s.day+' · '+phaseName(),'One activity each · Unrest '+s.unrest+'/100',btn('Ludus',"go('Ludus')"))}
+    ${timeStrip()}
+    <div class="planGrid">${forTeam(taskCard)}</div>
+    <div class="row wrap spread planFoot">
+      <span class="label">${pending?'Choose a bout or change the assignment.':gate?'Your plan is saved. Resolve this first.':last?'At dawn · '+metric('gold',expenses())+' due, plus daily recovery.':'Next · '+periods[s.phase+1]}</span>
+      ${btn(gate||(last?'Finish night':'Finish '+phaseName()),'endPeriod()','primary',pending)}
+    </div>
+    <details class="panel"><summary>Activity effects</summary>
+      <p>Rest restores 32 energy, or 52 at night. Recovery heals wounds and cuts one injury day. Fun improves morale and lowers unrest. Drills build stats and XP at the cost of energy and morale.</p>
+      <p>Fights, team support, paired drills and chariot races count immediately. Nightly income, bills, staff perks and recovery apply once at dawn.</p>
+    </details>${s.lastPeriod?btn('Last period','reviewPeriod()','plain'):''}</div>`
+}
+function endPeriod(){
+  if(s.battle||page!=='Plan'||s.team.some(f=>!acted(f)&&planFor(f)==='fight'))return
+  const last=s.phase===3
+  if(last&&enabled.some(u=>u.stop?.()))return
+  const entry={day:s.day,period:phaseName(),gold:s.gold,rows:[]}
+  for(const f of s.team){
+    if(acted(f))continue
+    const choice=planFor(f)
+    startAction(f,activities[choice],f.feeling)
+    activity(f,choice)
+  }
+  s.phase=(s.phase+1)%4
+  if(last)settleDay()
+  entry.gold=s.gold-entry.gold
+  for(const f of s.team){
+    entry.rows.push({name:f.name,label:f.action.label,feeling:f.feeling,before:f.action.before,after:snapshot(f)})
+    delete f.action
+    delete f.plan
+  }
+  if(s.fallen?.length){entry.rows.push(...s.fallen);s.fallen=[]}
+  s.lastPeriod=entry
+  log('sun',entry.period+' · '+(entry.rows.map(r=>r.name+' — '+r.label).join(', ')||'No fighters'))
+  render()
+  window.scrollTo(0,0)
+  reviewPeriod()
+}
+function reviewPeriod(){
+  const r=s.lastPeriod
+  popup('Day '+r.day+' · '+r.period,r.rows.map(row=>`<div class="periodRow">
+    <div class="row spread"><h3>${row.name}</h3><span class="label">${row.label} · ${row.feeling}</span></div>
+    <div class="metrics">${changeIcons(row.before,row.after)||'No stat change'}</div></div>`).join('')+
+    (r.period==='Night'?'<div class="row spread">Dawn balance change '+metric('gold',signed(r.gold))+'</div>':'')+
+    '<div class="row spread"><span>Day '+s.day+' · '+phaseName()+'</span>'+btn('Continue','modal.close()','primary')+'</div>')
+}

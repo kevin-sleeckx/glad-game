@@ -415,3 +415,25 @@ details[open] summary{margin-bottom:5px}
  .compact .item{gap:7px}
  .compact .slim .info button{padding-inline:6px}
 }
+.timeStrip{display:grid;grid-template-columns:repeat(4,1fr);margin:2px 0 7px;gap:4px}
+.timeStrip span{color:#baa98e;font:13px Arial;padding:8px 0;text-align:center;border-bottom:3px solid #463c31}
+.timeStrip [aria-current]{background:linear-gradient(transparent,#382819);border-color:#e2af62;color:var(--gold)}
+.planGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:10px}
+.task{display:grid;gap:11px;align-content:start}
+.task .portrait{width:45px;height:48px}
+.task .tag svg:not(.art){width:14px;height:14px}
+.task select{font-size:13px;letter-spacing:0;text-transform:none;min-width:0;max-width:49%}
+.outlook{font:13px Arial;color:var(--gold);border-top:1px solid var(--line);padding-top:10px;min-height:32px}
+.planFoot{background:#211c15;border:1px solid var(--line);padding:11px 14px;border-radius:6px}
+.periodRow .metrics{margin-top:7px}
+.phaseCaption{font:13px Arial;color:var(--gold);white-space:nowrap}
+.compact .tag{font-size:11px}
+.compact .info .tag{padding:3px 6px}
+@media(max-width:500px){
+ .planFoot .label{flex:1}
+ .wallet{gap:7px}
+ .task .row{gap:6px}
+ .task .portrait{width:36px;height:42px}
+ .task select{padding-inline:7px 21px;font-size:12px}
+ .timeStrip span{font-size:12px}
+}

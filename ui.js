@@ -98,7 +98,7 @@ function home() {
     <small class="gold">◆ &nbsp; Capua, Italia</small><h1>House of Ash</h1>
     <p>${['Small Tent','Training Camp','Gladiator School','Grand Ludus','Imperial Ludus'][Math.floor(n/2)]} &nbsp; • &nbsp; Ludus Level ${1+n}</p>
     ${btn(icon('Upgrades')+' Upgrade Ludus',"go('Upgrades')")}</div></section>
-    <div class="grid">${roster()}<aside>${V>=38?'':newVersion()}${snippets("home")}${contractCard()}${chronicle()}</aside></div>`
+    ${V>=39?timeStrip():''}<div class="grid">${roster()}<aside>${V>=38?'':newVersion()}${snippets("home")}${contractCard()}${chronicle()}</aside></div>`
 }
 function item(title,desc,action='',pic='') {
   return `<div class="panel row item">${pic}<div class="grow"><h3>${title}</h3><div class="description">${desc}</div></div>${action}</div>`
@@ -180,6 +180,7 @@ function popup(title,body) {
 const drills=[['Strength','a',30,1,'Attack'],['Defense','d',14,1,'Armor'],['Endurance','max',180,6,'Health']]
 const gain=(f,[,k,max,n])=>Math.max(0,Math.min(max-f[k],(has(1)?2:1)*n))
 function train(i) {
+  if(V>=39)return exercise(i)
   const f=s.team[i]
   popup('Train '+f.name,meter('Energy · 30 per drill',f.en,100,'#d7aa58')+drills.map((d,j)=>{
     const amount=gain(f,d)
@@ -187,6 +188,7 @@ function train(i) {
   }).join('')+'<p>End the day to recover. Training limits are 30 base attack, 14 base armor and 180 health.</p>')
 }
 function practice(i,j) {
+  if(V>=39)return setTask(i,drillsByPlan[j])
   const f=s.team[i],d=drills[j],n=gain(f,d)
   if(!n||f.en<30) return
   f[d[1]]+=n
@@ -198,20 +200,25 @@ function practice(i,j) {
   train(i)
 }
 function night() {
+  if(V>=39)return openPlan()
   if(enabled.some(u=>u.stop?.()))return
   if(s.battle) return
+  const n=settleDay()
+  render()
+  notify('Day '+s.day+' · Fighters rested · +'+n+' gold')
+}
+function settleDay() {
   s.day++
   contract()
   const n=5+(has(6)?15:0)
   s.gold+=n
   s.team.forEach(f=>{
-    f.hp=Math.min(f.max,f.hp+20+(has(2)?25:0))
-    f.en=Math.min(100,f.en+40+(has(3)?25:0))
+    f.hp=Math.min(f.max,f.hp+(V>=39?6:20)+(has(2)?(V>=39?12:25):0))
+    f.en=Math.min(100,f.en+(V>=39?10:40)+(has(3)?(V>=39?15:25):0))
   })
   emit('daily')
   log('moon','Your house rests and collects '+n+' gold.')
-  render()
-  notify('Day '+s.day+' · Fighters rested · +'+n+' gold')
+  return n
 }
 function header() {
   const battle=!!s.battle,active=battle||['Records','Result'].includes(page)?'Arena':page==='Chronicle'?'Ludus':page
@@ -224,7 +231,7 @@ function header() {
 function render(animate=false) {
   emit("refresh")
   save()
-  const views={Council:council,Ludus:home,Gladiators:gladiators,Arena:arenaPage,Market:market,Upgrades:upgrades,
+  const views={Plan:planner,Council:council,Ludus:home,Gladiators:gladiators,Arena:arenaPage,Market:market,Upgrades:upgrades,
     Chronicle:()=>chronicle(true),Records:records,Result:()=>fightView(s.records[recordIndex])}
   app.className=V>=38?'compact':''
   app.innerHTML=header()+'<main class="'+(animate?'fade':'')+'">'+
@@ -328,8 +335,9 @@ function switchGuide(on){
 function pauseForHelp(){if(s.battle&&!s.battle.paused)togglePause()}
 function settings(){
   pauseForHelp()
-  popup('Options',`<div class="row spread">${btn(icon('help')+' Help · all icons','guide(true)')}<span class="label">Icon guide</span></div>
+  popup('Options',`<div class="row">${btn(icon('help')+' Help · all icons','guide(true)')}</div>
     <label class="row spread option">Show corner help<input type="checkbox" ${shortcut?'checked':''} onchange="switchGuide(this.checked)"></label>
+    ${V===39&&!s.battle&&previousSave()?btn('Copy V33 save','offerCopy()'):''}
     ${s.battle?'<p>Fight paused. Close and tap Resume to continue.</p>':'<div class="row spread">'+btn('Versions','versions()')+btn('New campaign','resetGame()','plain')+'</div>'}`)
 }
 function guide(back=false){
@@ -341,9 +349,9 @@ function compactHeader(battle,active){
   return `<header class="compactHead">
     <div class="brand">${icon('helmet')}LUDUS</div>
     <button class="version" aria-label="Versions" onclick="versions()" ${battle?'disabled':''}>V${V}${practiceMode?' · P':''}</button>
-    <div class="wallet">${metric('sun',s.day)+metric('gold',s.gold)+metric('fame',s.fame)}</div>
+    <div class="wallet">${metric('sun',s.day)+(V>=39?'<span class="phaseCaption">'+phaseName()+'</span>':'')+metric('gold',s.gold)+metric('fame',s.fame)}</div>
     <button aria-label="Options" title="Options" onclick="settings()" class="plain">${icon('options')}</button>
-    ${btn(icon('moon')+' End day','night()','primary',battle)}
+    ${btn(V>=39?icon('rounds')+' Plan':icon('moon')+' End day','night()','primary',battle)}
     </header><div class="bar"><nav>${['Ludus','Gladiators','Arena','Market','Upgrades','Council'].map(p=>btn(icon(p)+p,"go('"+p+"')",p===active?'active':'',battle)).join('')}</nav></div>
     <button id="quickHelp" aria-label="Icon guide" title="Icon guide" onclick="guide()" ${shortcut?'':'hidden'}>${icon('help')}</button>`
 }
@@ -352,12 +360,13 @@ function gauges(f){
     ${metric(k,'')}<div class="meter"><div style="width:${100*v/max}%"></div></div><span>${v}/${max}</span></div>`).join('')
 }
 function compactFighter(f,i,ready){
+  if(V>=39)ready=acted(f)?f.action.label:ready==='Ready'?f.feeling:ready
   return `<section class="fighter slim"><div class="face">${art(f.i)}</div><div class="info">
     <div class="row spread"><h3>${f.name}</h3><span class="tag ${ready==='Ready'?'':'warn'}">${ready}</span></div>
     <small>${classes[f.i][0]} · Lvl ${level(f)}</small>
     ${gauges(f)}
     <div class="metrics">${statline(f)+metric('morale',f.morale)+metric('xp',f.xp)}</div>
-    <div class="row wrap">${btn('Train','train('+i+')')+btn('Equip','equip('+i+')')+btn('Fight',"go('Arena',"+i+")",'primary')}</div>
+    <div class="row wrap">${btn(V>=39?'Plan':'Train',V>=39?'openPlan('+i+')':'train('+i+')')+btn('Equip','equip('+i+')')+btn('Fight',"go('Arena',"+i+")",'primary',acted(f)||f.en<30)}</div>
     </div><details><summary>Profile · ${traits[f.i%4][0]}${f.hurt?' · Injured':''}</summary>
     <p>${epithet(f)} · ${f.x} wins · ${f.free?'Free':'Under contract'} · ${f.condition}% gear${f.hurt?' · Injured for '+f.hurt+' days':''}</p>
     <p>${classes[f.i][4]} · ${classes[f.i][5]}</p></details></section>`

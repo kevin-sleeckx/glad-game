@@ -6,11 +6,21 @@ Run a gladiator school in Capua. Train your fighters, scout opponents and work t
 
 Open `index.html` in a modern browser or serve the project locally. The version picker in the header switches between cumulative updates. Each numbered Git tag adds one system to the preceding version. The current build also contains the earlier rulesets and a shared launcher. V2 is the automatic-combat baseline.
 
-- For a normal campaign start with a tent and Marcus. Open `?v=3` for the first update.
-- Choose Practice to start with three veterans, 1,800 gold and 155 fame. Try `?v=3&practice=1`.
-- Choose **Explore** on the Ludus screen to find the featured mechanic. **Next** advances by one version in the same mode. **Council** groups earlier systems.
+- For a normal campaign start with a tent and Marcus. Open `?v=39` to play the four-part day.
+- Choose Practice to start with three veterans, 1,800 gold and 155 fame. Try `?v=39&practice=1`.
+- Tap the version number to try a different release. **Council** groups house management, special bouts and records. In V38 and later, open **Options** for icon help or tap the question mark in the corner.
 - Progress is saved in browser storage by origin, version and mode. Switching slots never copies or deletes your current game. New campaign resets only the active slot. There is no account sync.
 - All wagers and purchases use fictional in-game gold. Team fights use supporting allies and successive opponents. Chariot races resolve as four scored laps.
+
+## Planning a day in V39
+
+Choose **Plan** to assign each fighter an activity for the current period. The preview shows the expected mood and stat changes. Rest is the default. Choose **Recover** to heal and shorten injuries, **Have fun** to raise morale and reduce unrest, or train strength, defense or endurance to develop a fighter. Drills cost 30 energy and award 5 XP.
+
+Choose **Fight** to pick an opponent. Starting a bout uses the period for the lead fighter and any supporting allies. Paired drills and chariot races also count immediately. Everyone else follows their orders when you finish the period. Review the results before planning the next one.
+
+At night, resolve any outstanding decision or debt crisis, return to **Plan** and finish the night. Bills, income, staff effects and overnight recovery apply once at dawn.
+
+If V33 progress is available in this browser on the same origin and in the same mode, **Options → Copy V33 save** lets you replace the V39 slot after confirmation. Finish any V33 fight first. The original slot stays intact. A downloaded file and the hosted game may use separate storage.
 
 ## Release checklist
 
@@ -48,6 +58,12 @@ Open `index.html` in a modern browser or serve the project locally. The version 
 | [v31](https://github.com/kevin-sleeckx/glad-game/tree/v31) | Seven additional classes | Recruit one of seven specialists in the market. Each has a unique automatic technique. |
 | [v32](https://github.com/kevin-sleeckx/glad-game/tree/v32) | Legacy | Every victory, fallen fighter, title and champion is remembered in the house archives. Pass the school to an heir after conquering Rome. |
 | [v33](https://github.com/kevin-sleeckx/glad-game/tree/v33) | Achievements | Meet ten milestones. Each awards 15 gold once and remains unlocked through succession. |
+| [v34](https://github.com/kevin-sleeckx/glad-game/tree/v34) | Trade confirmations | Check the balance after a purchase or sale. Cancel a trade to keep your gold and equipment. |
+| [v35](https://github.com/kevin-sleeckx/glad-game/tree/v35) | Betting | Choose a wager on a close fight, duration or damage taken. Odds include the stake. Changing style clears your bet. |
+| [v36](https://github.com/kevin-sleeckx/glad-game/tree/v36) | Crowd favorites | Watch the meter shift with each exchange. Win with 75% support for 10 extra fame. |
+| [v37](https://github.com/kevin-sleeckx/glad-game/tree/v37) | Fight reports | Compare net rewards and combat stats. Expand the reward breakdown for bonuses and wagers. |
+| [v38](https://github.com/kevin-sleeckx/glad-game/tree/v38) | Compact interface | Open the icon guide in Options. Toggle the corner shortcut and reload to check the preference. |
+| [v39](https://github.com/kevin-sleeckx/glad-game/tree/v39) | Four-part days | Set separate orders for morning, afternoon, evening and night. Compare results and next-day expenses. |
 
 ## Build and test
 
@@ -56,6 +72,6 @@ Requires Node.js 22+ and Python 3. No npm dependencies.
 - `npm run build` creates a standalone HTML game and a Cloudflare Worker ES module under `dist/`. The Sites-specific project ID lives in the private Sites source repository.
 - `npm test` exercises both slots for each version, checks gameplay and calls the Worker request handler.
 - `npm run dev` serves the built Worker locally on port 3000.
-- `python3 build.py` creates `../Ludus.html` for offline use. The optional `python3 test_game.py` browser suite uses Chromium and Playwright with the V2 ruleset.
+- `python3 build.py` creates `../Ludus.html` for offline use. Run `python3 test_game.py` for the V2 campaign and `python3 test_mobile.py` for V39 interactions, saves and responsive layouts. The browser suites require Chromium and Playwright.
 
 The Worker serves the game at `/` and version information at `/health`. It stores no player state.

@@ -35,7 +35,7 @@ function arenaPage() {
         <h3>${b.waves?b.waves.map(w=>w[0]).join(' · '):b.name}</h3></div>
         <div class="label">${b.waves?'3 × ':''}${V>=38?metric('heart',b.hp)+metric('Arena',b.attack):b.hp+' HP · '+b.attack+' attack'}</div>
         ${payout(i)}<div class="right">${locked?'<span class="label">'+icon('lock')+' '+b.req+' fame</span>':
-          btn(!f?'No fighter':f.en<30?'Rest first':'Scout','enter('+i+')','',!f||f.en<30)}</div></div>`
+          btn(!f?'No fighter':acted(f)?'Busy':f.en<30?'Rest first':'Scout','enter('+i+')','',!f||acted(f)||f.en<30)}</div></div>`
     }).join('')}</section>
     <p>Win the sponsored bout to claim extra gold once a day.</p></div>`
 }
@@ -73,7 +73,9 @@ function makeBattle(i,id,style,previous) {
 }
 function begin(i) {
   const f=s.team[idx]
-  if(s.battle||!f||f.en<30||s.fame<bouts[i].req) return
+  if(s.battle||!f||acted(f)||f.en<30||s.fame<bouts[i].req) return
+  if(bouts[i].size&&squad(f,i).allies.length<bouts[i].size-1)return
+  startAction(f,'Fight','Alert')
   $('toast').className=''
   f.en-=30
   f.style=chosenStyle
