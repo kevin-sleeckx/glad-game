@@ -495,3 +495,19 @@ unit(27,'Gladiator auctions','Once a day, bid against another house for a level 
     return item(recruit(i).name+' · '+classes[i][0],'Rival bids 40–94 gold. '+(s.team.length>=cap()?'Barracks full.':''),'<div class="row wrap">'+[50,70,95].map(n=>btn('Bid '+n,'auctionBid('+i+','+n+')','',s.team.length>=cap()||s.gold<n)).join('')+'</div>',portrait(i))
   }
 })
+
+function mend(i){
+  if(s.gold<12)return
+  s.gold-=12;s.team[i].condition=100
+  report('All equipment restored.')
+}
+unit(28,'Durability and repairs','A lead fighter loses 20 condition per fight. At zero, gear loses its bonuses until repaired.',{
+  short:'Repairs',
+  refresh(){for(const f of s.team)f.condition??=100},
+  purchase(type,i,f){if(type===1)f.condition=100},
+  finish(b,f){if(f.w||f.g)f.condition=Math.max(0,f.condition-20)},
+  power:f=>f.condition===0?-f.w:0,
+  defense:f=>f.condition===0?-f.g:0,
+  card:f=>f.condition===0?' · Gear broken':'',
+  panel:()=>forTeam((f,i)=>item(f.name,f.w||f.g?meter('Condition',f.condition,100,'#d7aa58'):'No purchased gear',btn('Repair · 12','mend('+i+')','',f.condition===100||s.gold<12)))
+})
