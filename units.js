@@ -151,3 +151,18 @@ unit(7,'Betting','Scout a fight and optionally stake house gold. A win returns d
     b.extra=(b.extra||'')+' Bet '+(b.win?'won':'lost')+' · '+b.stake+' gold.'
   }
 })
+
+const parties=[['Senate','A well-connected senator grants +4 fame per win.'],['Merchants','Trade concessions bring 12 gold per day.'],['Legion','Veteran instructors grant +3 armor.']]
+function support(i){
+  if(s.lobbyDay===s.day||s.gold<25)return
+  s.gold-=25;s.lobbyDay=s.day
+  s.favor=s.favor.map((v,j)=>j===i?v+1:Math.max(0,v-1))
+  report('You sponsored the '+parties[i][0]+'.')
+}
+unit(8,'Politics','Sponsor one faction per day. Two favor activates its perk. Opponents lose one favor.',{
+  init(){s.favor??=[0,0,0]},
+  daily(){if(s.favor[1]>=2)s.gold+=12},
+  defense:()=>s.favor[2]>=2?3:0,
+  finish(b){if(b.win&&s.favor[0]>=2){s.fame+=4;b.extra=(b.extra||'')+' Senate bonus +4 fame.'}},
+  panel:()=>parties.map(([n,d],i)=>item(n+' · '+s.favor[i]+' favor',d,btn('Sponsor · 25','support('+i+')','',s.lobbyDay===s.day||s.gold<25))).join('')
+})
