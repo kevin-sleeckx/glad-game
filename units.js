@@ -364,3 +364,34 @@ unit(19,'Crowd approval','Special attacks excite the crowd. Aggression starts 10
   live:b=>'<span id="crowd"> · Crowd '+applause(b)+'%</span>',
   step(b){$('crowd').textContent=' · Crowd '+applause(b)+'%'}
 })
+
+const raceTeams=['Reds','Blues','Greens']
+function race(mode) {
+  const f=s.team[idx]
+  if(!f||s.gold<10||f.en<25||s.race?.day===s.day)return
+  f.en-=25;s.gold-=10
+  const runners=['Ash',...raceTeams],lengths=[0,0,0,0],laps=[]
+  for(let n=1;n<=4;n++){
+    runners.forEach((name,j)=>{
+      const base=j?25:20+Math.min(7,level(f))+[0,4,8][mode]
+      const slip=!j&&Math.random()<[0,.13,.32][mode]
+      lengths[j]+=slip?6:base+Math.floor(Math.random()*9)
+    })
+    laps.push('Lap '+n+' · '+runners.map((name,j)=>name+' '+lengths[j]).join(' / '))
+  }
+  const pos=1+lengths.slice(1).filter(d=>d>lengths[0]).length
+  const prize=[0,70,30,10,0][pos]
+  s.gold+=prize
+  if(pos===1)s.fame+=12
+  const msg=f.name+' finished '+['','first','second','third','fourth'][pos]+' and earned '+prize+' gold.'
+  s.race={day:s.day,msg,laps,lengths}
+  report(msg)
+}
+unit(20,'Chariot racing','Four laps once a day. Choose a pace. Faster driving risks a skid. Entry costs 10 gold and 25 energy. First place earns 70 gold and 12 fame.',{
+  short:'Chariots',
+  panel(){
+    const f=s.team[idx],r=s.race
+    return '<div class="row wrap">'+['Steady · 0% skid','Fast · 13%','Reckless · 32%'].map((t,j)=>btn(t,'race('+j+')','',!f||f.en<25||s.gold<10||r?.day===s.day)).join('')+
+      (r?'<section class="panel"><h3>Day '+r.day+' · '+r.msg+'</h3>'+['Ash',...raceTeams].map((n,j)=>meter(n,r.lengths[j],Math.max(...r.lengths),['#d9aa65','#b44b40','#547d9c','#71946a'][j])).join('')+r.laps.map(t=>'<p>'+t+'</p>').join('')+'</section>':'<p>Higher fighter levels improve speed, up to level 7.</p>')
+  }
+})
