@@ -511,3 +511,22 @@ unit(28,'Durability and repairs','A lead fighter loses 20 condition per fight. A
   card:f=>f.condition===0?' · Gear broken':'',
   panel:()=>forTeam((f,i)=>item(f.name,f.w||f.g?meter('Condition',f.condition,100,'#d7aa58'):'No purchased gear',btn('Repair · 12','mend('+i+')','',f.condition===100||s.gold<12)))
 })
+
+function rescue(j){
+  if(j===0){
+    s.arrears=0;s.debt=0;s.gold=75;s.fame=Math.floor(s.fame/2)
+    s.staff=[];s.built=s.built.filter(i=>i===0)
+  }else{
+    s.debt=Math.max(0,s.debt-70);s.arrears=Math.max(0,s.arrears-70)
+    s.gold+=30;s.fame=Math.max(0,s.fame-20)
+  }
+  s.insolvent=false
+  report(j?'A patron intervened.':'The house was restructured.')
+}
+unit(29,'Bankruptcy','At 80 overdue gold or 180 loan debt, resolve insolvency before ending another day.',{
+  refresh(){if(s.arrears>=80||s.debt>=180)s.insolvent=true},
+  stop(){if(s.insolvent){openUnit(29);return true}},
+  panel:()=>item('Liabilities · '+(s.arrears+s.debt),s.insolvent?'Choose a rescue before dusk.':'Your house is solvent.',btn('Ledger','openUnit(23)'))+(s.insolvent?
+    item('Restructure','Clear debts. Keep barracks and fighters. Lose staff, other buildings and half your fame. Restart with 75 gold.',btn('Accept','rescue(0)'))+
+    item('Patron rescue','Reduce each debt by 70, receive 30 gold and lose up to 20 fame.',btn('Accept','rescue(1)')):'')
+})

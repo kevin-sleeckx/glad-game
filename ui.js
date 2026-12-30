@@ -178,6 +178,7 @@ function practice(i,j) {
   train(i)
 }
 function night() {
+  if(enabled.some(u=>u.stop?.()))return
   if(s.battle) return
   s.day++
   contract()
