@@ -46,7 +46,7 @@ function council() {
   }).join('')
   return '<div class="stack">'+heading('House council','Manage the estate and its dealings in Rome.',btn('Versions','versions()'))+
     '<div class="tabs sections">'+sections+'</div><div class="tabs">'+tabs.filter(r=>active.includes(releases.indexOf(r))).map(r=>btn(r.short||r.title,'openUnit('+releases.indexOf(r)+')',r===u?'picked':'plain')).join('')+'</div>'+
-    heading(u.title,u.hint,s.team.length?select():'')+u.panel()+'</div>'
+    heading(u.title,V>=44&&u===releases[9]?'Win three rounds. The crowd judges each loser.':u.hint,s.team.length?select():'')+u.panel()+'</div>'
 }
 function report(message) {
   log('scroll',message)
@@ -796,3 +796,5 @@ unit(41,'Vitals','Tap a symbol for help. Training progress fills every 30 XP.',{
 unit(42,'Injury limits','Fractures require rest or care. Strains allow recreation. Bruises still prevent fighting.',{page:'Ludus',})
 
 unit(43,'Arena rivals','Practice losers seek revenge. Dead opponents are replaced.',{page:'Ludus',refresh:rivalsToday,finish:enemyResult})
+
+unit(44,'Mercy','In tournaments and death matches the loser’s support determines their chance to live.',{page:'Ludus',})
