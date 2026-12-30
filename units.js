@@ -448,3 +448,20 @@ unit(24,'Staff salaries','Each staff member earns 4 gold nightly. Dismiss specia
   wage:()=>4*s.staff.length,
   panel:()=>item('Payroll · '+4*s.staff.length+' gold',s.staff.map(i=>posts[i][0]).join(' · ')||'No employees',btn('Manage staff','openUnit(6)'))
 })
+
+function credit(){
+  if(!s.debt){
+    s.gold+=100;s.debt=100
+    report('Borrowed 100 gold.')
+  }else{
+    const n=Math.min(s.debt,s.gold)
+    s.debt-=n;s.gold-=n
+    report('Repaid '+n+' gold.')
+  }
+}
+unit(25,'Loans and debt','Borrow 100 gold at 3% nightly interest, rounded up. Repay from available funds before borrowing again.',{
+  short:'Loans',
+  init(){s.debt??=0},
+  daily(){if(s.debt)s.debt=Math.min(99999,s.debt+Math.ceil(s.debt*.03))},
+  panel:()=>item('Loan balance · '+s.debt,'Interest tonight · '+Math.ceil(s.debt*.03),btn(s.debt?'Repay':'Borrow 100','credit()','',!!s.debt&&!s.gold))
+})
