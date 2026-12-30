@@ -279,3 +279,12 @@ dialog .choice a:hover{color:white}
 #book>select{margin-top:7px;width:100%;text-transform:none;font-size:14px}
 #slip:not(:empty){margin-top:8px;color:var(--gold)}
 #forecast{color:var(--muted)}
+.crowdBand{padding:0 2px}
+.crowdLabels{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font:13px Arial;gap:8px;margin-bottom:6px}
+.crowdLabels strong:last-child{text-align:right;color:#f3957a}
+.crowdLabels span{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#dcceba}
+.crowdLabels span svg:not(.art){width:15px;height:15px;color:inherit}
+.crowdTrack{background:linear-gradient(90deg,#cf6655,#953828);border-radius:8px;position:relative;height:7px}
+.crowdTrack:after{content:'';position:absolute;top:-2px;bottom:-2px;left:50%;border-left:1px solid #fff9}
+#fanFill{position:relative;border-radius:8px 0 0 8px;height:100%;background:linear-gradient(90deg,#ab7537,#f3cb7e);transition:width .34s ease-out}
+#fanFill:after{content:'';position:absolute;top:-1px;right:-4px;width:9px;height:9px;background:#fff2c9;transform:rotate(45deg);box-shadow:0 0 6px #160c08}

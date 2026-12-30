@@ -362,6 +362,7 @@ unit(18,'Expanded combat','Enter team relays or the five-beast gauntlet. Allies 
 })
 
 function applause(b){
+  if(V>=36)return crowdShare(b)
   const specials=b.events.slice(0,b.cursor).filter(e=>e.side==='ally'&&!['Strike','Support'].includes(e.title)).length
   return Math.min(100,30+specials*12+(b.style===1?10:0)+(b.cursor===b.events.length&&b.win?20:0))
 }
@@ -370,8 +371,8 @@ unit(19,'Crowd approval','Special attacks excite the crowd. Aggression starts 10
   finish(b){
     if(b.win&&applause(b)>=75){s.fame+=10;b.extra=(b.extra||'')+' The crowd roars! +10 fame.'}
   },
-  live:b=>'<span id="crowd"> · Crowd '+applause(b)+'%</span>',
-  step(b){$('crowd').textContent=' · Crowd '+applause(b)+'%'}
+  live:b=>V>=36?'':'<span id="crowd"> · Crowd '+applause(b)+'%</span>',
+  step(b){if(V>=36)return moveCrowd(b);$('crowd').textContent=' · Crowd '+applause(b)+'%'}
 })
 
 const raceTeams=['Reds','Blues','Greens']
@@ -712,3 +713,47 @@ function settleTicket(b){
   b.extra=(b.extra||'')+' '+q.label+' · '+(q.won?'+':'')+b.betNet+' gold.'
 }
 unit(35,'The bookmaker','Predict a result, duration or damage total. Odds include your stake. Changes to style clear the bet.',{page:'Arena'})
+
+// Both sides can win the crowd. Only events already shown affect the meter.
+function crowdShare(b){
+  let favor=50
+  const bout=b.snapshot||bouts[b.i]
+  for(let n=0;n<b.cursor;n++){
+    const e=b.events[n]
+    if(e.side==='gate'){favor=50+(favor-50)*.6;continue}
+    const ally=e.side==='ally'
+    if(!e.damage){
+      if(['Trapped','Out of reach'].includes(e.title))favor+=5
+      continue
+    }
+    const impact=Math.min(18,42*e.damage/(ally?bout.hp:b.f.max))
+    const flourish=['Strike','Counter','Attack','Support','Bleeding'].includes(e.title)?0:5
+    const knockout=(!e.hp||!e.enemy)?8:0
+    favor=50+(favor-50)*.9+(ally?1:-1)*(2+impact+flourish+knockout)
+    favor=Math.max(2,Math.min(98,favor))
+  }
+  return Math.round(favor)
+}
+function sides(b){
+  const left=applause(b)
+  const wave=b.events[b.cursor-1]?.wave??b.initialWave??0
+  const name=opponent(b.snapshot||bouts[b.i],wave).name
+  return [left,name]
+}
+function crowdBand(b){
+  const [left,name]=sides(b)
+  return `<section class="crowdBand">
+    <div class="crowdLabels"><strong id="leftFans">${b.f.name} ${left}%</strong>
+    <span>${icon('Gladiators')} Crowd</span>
+    <strong id="rightFans">${100-left}% ${name}</strong></div>
+    <div class="crowdTrack" role="meter" aria-label="Crowd favor for ${b.f.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${left}" id="crowdTrack">
+      <div id="fanFill" style="width:${left}%"></div></div></section>`
+}
+function moveCrowd(b){
+  const [left,name]=sides(b)
+  $('leftFans').textContent=b.f.name+' '+left+'%'
+  $('rightFans').textContent=(100-left)+'% '+name
+  $('fanFill').style.width=left+'%'
+  $('crowdTrack').setAttribute('aria-valuenow',left)
+}
+unit(36,'Crowd favorites','The crowd follows big hits and skillful counters. Finish a victory with at least 75% support for 10 extra fame.',{page:'Arena'})

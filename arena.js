@@ -221,6 +221,7 @@ function fightView(b) {
       <span id="call" class="${e?.side||''}">${done?b.title:e?.title||'Opening'}</span></div>
       ${duelist('rival',rival.pic,rival.name,bout.type,e?.enemy??b.start,bout.hp)}
     </section>
+    ${V>=36?crowdBand(b):''}
     ${done?`<div class="summary row spread wrap"><p>${b.msg}</p><div class="label">${b.dealt} dealt · ${b.taken} taken${b.healed?' · '+b.healed+' healed':''} · ${b.rounds} rounds</div></div>`:''}
     <section class="panel log">
       <div class="row spread wrap logHead"><h2>${icon('scroll')} Combat log</h2>

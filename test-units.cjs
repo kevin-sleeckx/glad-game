@@ -16,7 +16,7 @@ function load(v,practice=false){
   assert.equal(run('V'),v)
   return run
 }
-const max=Number(process.argv[2]||35)
+const max=Number(process.argv[2]||36)
 for(let n=2;n<=max;n++){
   for(const practice of [false,true]){
     const run=load(n,practice)
@@ -89,4 +89,10 @@ if(max>=35){
   assert.ok(bet("skip();const paid=s.gold;skip();s.gold===paid&&Number.isInteger(s.records[0].betNet)"))
   assert.ok(bet(`const trial={stake:5,bet:{field:'rounds',limit:4,side:false,returnGold:12},rounds:5}
     settleTicket(trial);trial.betNet===7`))
+}
+if(max>=36) {
+  const meter=load(36)
+  assert.ok(meter(`const bout={cursor:0,i:0,f:{max:100},events:[{side:'ally',title:'Strike',damage:10,hp:100,enemy:45},{side:'rival',title:'Heavy blow',damage:36,hp:64,enemy:45}]}
+    const shares=[0,1,2].map(n=>{bout.cursor=n;return crowdShare(bout)})
+    shares[0]===50&&shares[1]>50&&shares[2]<50`))
 }
