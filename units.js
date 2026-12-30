@@ -800,3 +800,5 @@ unit(43,'Arena rivals','Practice losers seek revenge. Dead opponents are replace
 unit(44,'Mercy','In tournaments and death matches the loser’s support determines their chance to live.',{page:'Ludus',})
 
 unit(45,'Daily recruits','Three recruits arrive each dawn. Their two strongest skill areas determine class options at level 2.',{page:'Ludus',init(){if(!s.candidates)recruits()},daily:recruits})
+
+unit(46,'House rankings','Gladiators are ranked by victories, reputation and combat stats.',{page:'Ludus',})

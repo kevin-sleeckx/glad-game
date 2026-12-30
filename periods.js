@@ -318,3 +318,10 @@ function school(f,i){
 }
 function profession(f){return f.novice?'Recruit':classes[f.i][0]}
 
+
+
+function ranks(){
+ const score=f=>f.x*10+f.renown+atk(f)+def(f)
+ return '<details class="panel" open><summary>House rankings · '+s.team.length+'</summary>'+[...s.team].sort((a,b)=>score(b)-score(a)).map((f,i)=>'<div class="row spread entry"><b>#'+(i+1)+' '+f.name+'</b>'+profession(f)+'<span>'+score(f)+' pts</span></div>').join('')+'<small>Wins × 10 + renown + attack + armor</small></details>'
+}
+

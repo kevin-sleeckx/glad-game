@@ -110,7 +110,7 @@ function heading(title,detail,action='') {
   return `<div class="row spread wrap"><div><h2>${title}</h2><p>${detail}</p></div>${action}</div>`
 }
 function gladiators() {
-  return `<div class="grid flush">${roster()}<aside><section class="panel"><h2>${icon('shield')} Fighter skills</h2>
+  return (V>=46?ranks():'')+`<div class="grid flush">${roster()}<aside><section class="panel"><h2>${icon('shield')} Fighter skills</h2>
   <p>Every three wins add a level and 1 attack. Critical chance rises by 2 points per level up to 35%.</p>
   ${s.team.map(f=>`<div class="entry"><small>${f.name} · ${profession(f)}</small><h3>${f.novice?"Untrained":classes[f.i][4]}</h3>
     <p>${f.novice?"Class unlocks at level 2":classes[f.i][5]}</p>
