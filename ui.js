@@ -131,6 +131,7 @@ function oldMarket() {
       btn(f[k]===v?icon('check')+' Equipped':charge(price(c)),'buy(1,'+i+')','',s.gold<price(c)||f[k]>=v),icon(k==='w'?'Arena':'shield'))).join('')}`:''}</div>`
 }
 function equip(i) {
+  if(V>=47)return go('Armory')
   go('Market',i)
   $('armory').scrollIntoView()
 }
@@ -232,7 +233,7 @@ function header() {
 function render(animate=false) {
   emit("refresh")
   save()
-  const views={Plan:planner,Council:council,Ludus:home,Gladiators:gladiators,Arena:arenaPage,Market:market,Upgrades:upgrades,
+  const views={Armory:armory,Plan:planner,Council:council,Ludus:home,Gladiators:gladiators,Arena:arenaPage,Market:market,Upgrades:upgrades,
     Chronicle:()=>chronicle(true),Records:records,Result:()=>fightView(s.records[recordIndex])}
   app.className=V>=38?'compact':''
   app.innerHTML=header()+'<main class="'+(animate?'fade':'')+'">'+
@@ -321,6 +322,7 @@ const glossary={
   House:{helmet:'Ludus emblem',Ludus:'Ludus home',Gladiators:'Gladiators and roster',Market:'Market',Upgrades:'Upgrades and repairs',Council:'House council',scroll:'Chronicle and records'},
   Controls:{options:'Options',help:'Icon guide',lock:'Locked',check:'Complete or equipped',plus:'Add or recruit',close:'Close',arrow:'Continue'}
 }
+if(V>=47){paths.Armory='M5 3L12 6L19 3L22 9L18 11V21H6V11L2 9Z';glossary.House.Armory='Armory · buy and assign gear'}
 const iconNames=Object.assign({},...Object.values(glossary))
 function metric(k,value){
   return `<span class="metric ${k}" title="${iconNames[k]}" aria-label="${iconNames[k]} ${value}">${icon(k)}${value}</span>`
@@ -353,7 +355,7 @@ function compactHeader(battle,active){
     <div class="wallet">${metric('sun',s.day)+(V>=39?'<span class="phaseCaption">'+phaseName()+'</span>':'')+metric('gold',s.gold)+metric('fame',s.fame)}</div>
     <button aria-label="Options" title="Options" onclick="settings()" class="plain">${icon('options')}</button>
     ${btn(V>=39?icon('rounds')+' Plan':icon('moon')+' End day','night()','primary',battle)}
-    </header><div class="bar"><nav>${['Ludus','Gladiators','Arena','Market','Upgrades','Council'].map(p=>btn(icon(p)+p,"go('"+p+"')",p===active?'active':'',battle)).join('')}</nav></div>
+    </header><div class="bar"><nav>${['Ludus','Gladiators','Arena','Market',...(V>=47?['Armory']:[]),'Upgrades','Council'].map(p=>btn(icon(p)+p,"go('"+p+"')",p===active?'active':'',battle)).join('')}</nav></div>
     <button id="quickHelp" aria-label="Icon guide" title="Icon guide" onclick="guide()" ${shortcut?'':'hidden'}>${icon('help')}</button>`
 }
 function gauges(f){

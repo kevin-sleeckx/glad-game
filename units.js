@@ -521,7 +521,7 @@ unit(27,'Gladiator auctions','Once a day, bid against another house for a level 
 
 function mend(i){
   if(s.gold<12)return
-  s.gold-=12;s.team[i].condition=100
+  s.gold-=12;s.team[i].condition=100;if(V>=47)for(const g of s.inventory)if(g.owner===identity(s.team[i]))g.condition=100
   report('All equipment restored.')
 }
 unit(28,'Durability and repairs','A lead fighter loses 20 condition per fight. At zero, gear loses its bonuses until repaired.',{
@@ -802,3 +802,11 @@ unit(44,'Mercy','In tournaments and death matches the loser’s support determin
 unit(45,'Daily recruits','Three recruits arrive each dawn. Their two strongest skill areas determine class options at level 2.',{page:'Ludus',init(){if(!s.candidates)recruits()},daily:recruits})
 
 unit(46,'House rankings','Gladiators are ranked by victories, reputation and combat stats.',{page:'Ludus',})
+
+unit(47,'Armory','Favorite one daily offer. Buy into storage and assign weapons and armor later.',{page:'Ludus',init(){
+ if(!s.stock)restock()
+ if(!s.inventory){
+ s.inventory=[]
+ for(const f of s.team)for(const k of ['w','g'])if(f[k])s.inventory.push({i:stock.findIndex(a=>a[1]===k&&a[2]===f[k]),owner:identity(f),condition:f.condition??100})
+ }
+},daily:restock,refresh:inventorySync,finish(b,f){for(const g of s.inventory)if(g.owner===identity(f))g.condition=Math.max(0,g.condition-20)}})

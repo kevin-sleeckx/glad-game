@@ -325,3 +325,56 @@ function ranks(){
  return '<details class="panel" open><summary>House rankings · '+s.team.length+'</summary>'+[...s.team].sort((a,b)=>score(b)-score(a)).map((f,i)=>'<div class="row spread entry"><b>#'+(i+1)+' '+f.name+'</b>'+profession(f)+'<span>'+score(f)+' pts</span></div>').join('')+'<small>Wins × 10 + renown + attack + armor</small></details>'
 }
 
+
+
+const stock=[...shops,['War axe','w',10,145],['Scale armor','g',7,160],['Long knife','w',5,60],['Round shield','g',4,85]]
+function restock(){
+ const pool=stock.map((_,i)=>i).filter(i=>i!==s.pin)
+ const list=s.pin==null?[]:[s.pin]
+ while(list.length<4)list.push(pool.splice(randomInt(pool.length),1)[0])
+ if(list.join()===s.stock?.join())list[3]=pool[0]
+ s.stock=list
+}
+function pin(i){s.pin=s.pin===i?null:i;render()}
+function purchaseGear(i){
+ const [name,k,v,c]=stock[i],cost=price(c)
+ trade('Buy for armory?',name,'Stored until assigned.',-cost,()=>{
+   s.gold-=cost;s.inventory.push({i,condition:100});report(name+' stored.')
+ },'Buy')
+}
+function assignGear(n,j){
+ const gear=s.inventory[n],[name,k,v]=stock[gear.i]
+ const previous=s.team.find(f=>identity(f)===gear.owner)
+ if(previous)previous[k]=0
+ delete gear.owner
+ if(j>=0){
+   const f=s.team[j]
+   for(const g of s.inventory)if(g.owner===identity(f)&&stock[g.i][1]===k)delete g.owner
+   gear.owner=identity(f);f[k]=v
+ }
+ render()
+}
+function sellGear(n){
+ const g=s.inventory[n],a=stock[g.i],cash=salePrice(g,a[3])
+ trade('Sell equipment?',a[0],'This removes the item from storage.',cash,()=>{
+   s.inventory.splice(n,1);s.gold+=cash;report('Sold '+a[0])
+ },'Sell')
+}
+function armory(){
+ const bonus=a=>'+'+a[2]+(a[1]==='w'?' attack':' armor')
+ return '<div class="stack">'+heading('Armory','Favorite one offer to keep it tomorrow.')+s.stock.map(i=>{
+  const a=stock[i],cost=price(a[3])
+  return item(a[0],bonus(a),btn(i===s.pin?'★':'☆','pin('+i+')',i===s.pin?'primary':'')+btn(charge(cost),'purchaseGear('+i+')','',s.gold<cost))
+ }).join('')+'<h2>Equipment · '+s.inventory.length+'</h2>'+s.inventory.map((g,n)=>{
+   const a=stock[g.i]
+   return '<section class="panel"><div class="row spread wrap"><h3>'+a[0]+'</h3>'+bonus(a)+' · '+g.condition+'%</div><div class="row spread wrap"><select aria-label="Assign '+a[0]+'" onchange="assignGear('+n+',+this.value)"><option value="-1">In storage</option>'+s.team.map((f,j)=>'<option value="'+j+'" '+(identity(f)===g.owner?'selected':'')+'>'+f.name+'</option>').join('')+'</select>'+ (g.owner==null?btn('Sell '+charge(salePrice(g,a[3])),'sellGear('+n+')','',!g.condition):'')+'</div></section>'
+ }).join('')+'</div>'
+}
+function inventorySync(){
+ for(const g of s.inventory)if(!s.team.some(f=>identity(f)===g.owner))delete g.owner
+ for(const f of s.team){
+   const owned=s.inventory.filter(g=>g.owner===identity(f))
+   f.condition=owned.length?Math.min(...owned.map(g=>g.condition)):100
+ }
+}
+
