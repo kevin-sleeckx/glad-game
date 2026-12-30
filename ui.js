@@ -77,7 +77,7 @@ function card(f,i) {
   if(V>=38)return compactFighter(f,i,ready)
   return `<div class="fighter"><div class="face">${art(f.i)}</div><div class="info">
     <div class="row spread"><h3>${f.name}</h3><span class="tag ${ready==='Ready'?'':'warn'}">${ready}</span></div>
-    <small class="gold">${classes[f.i][0]} · Level ${level(f)}</small>
+    <small class="gold">${profession(f)} · Level ${level(f)}</small>
     ${meter('Health',f.hp,f.max,'#c35542')+meter('Energy',f.en,100,'#d7aa58')}
     <div class="label stats">${statline(f)}${snippets("card",f,i)}</div>
     <div class="row wrap">${btn('Train','train('+i+')')+btn('Equip','equip('+i+')')+btn(icon('Arena')+' Fight',"go('Arena',"+i+")",'primary')}</div>
@@ -112,12 +112,13 @@ function heading(title,detail,action='') {
 function gladiators() {
   return `<div class="grid flush">${roster()}<aside><section class="panel"><h2>${icon('shield')} Fighter skills</h2>
   <p>Every three wins add a level and 1 attack. Critical chance rises by 2 points per level up to 35%.</p>
-  ${s.team.map(f=>`<div class="entry"><small>${f.name} · ${classes[f.i][0]}</small><h3>${classes[f.i][4]}</h3>
-    <p>${classes[f.i][5]}</p>
+  ${s.team.map(f=>`<div class="entry"><small>${f.name} · ${profession(f)}</small><h3>${f.novice?"Untrained":classes[f.i][4]}</h3>
+    <p>${f.novice?"Class unlocks at level 2":classes[f.i][5]}</p>
     <div class="label stats">${f.x} wins · ${3-f.x%3} to level ${level(f)+1}</div></div>`).join('')}</section>
     ${btn(icon('scroll')+' Fight records',"go('Records')")}</aside></div>`
 }
-function market() {
+function market(){return V>=45?prospects():oldMarket()}
+function oldMarket() {
   const f=s.team[idx]
   return `<div class="stack">${snippets('market')}${heading('Slave market','Purchase a fighter’s freedom and recruit them to your house.',s.team.length+' / '+cap()+' slots')}
   ${classes.map(([c,h,a,d,skill,desc],i)=>s.team.some(t=>t.i===i)?'':item(recruit(i).name+' · '+c,
@@ -363,11 +364,11 @@ function compactFighter(f,i,ready){
   if(V>=39)ready=restriction(f)|| (acted(f)?f.action.label:ready==='Ready'?f.feeling:ready)
   return `<section class="fighter slim"><div class="face">${art(f.i)}</div><div class="info">
     <div class="row spread"><h3>${f.name}</h3><span class="tag ${ready==='Ready'?'':'warn'}">${ready}</span></div>
-    <small>${classes[f.i][0]} · Lvl ${level(f)}</small>
+    <small>${profession(f)} · Lvl ${level(f)}</small>
     ${V>=41?bars(f,true):gauges(f)}
     <div class="metrics">${V>=41?'':statline(f)+metric('morale',f.morale)+metric('xp',f.xp)}</div>
     <div class="row wrap">${btn(V>=39?'Plan':'Train',V>=39?'openPlan('+i+')':'train('+i+')')+btn('Equip','equip('+i+')')+btn('Fight',"go('Arena',"+i+")",'primary',blocked(f)||acted(f)||f.en<30)}</div>
-    </div><details><summary>Profile · ${traits[f.i%4][0]}${f.hurt?' · Injured':''}</summary>
+    ${school(f,i)}</div><details><summary>Profile · ${traits[f.i%4][0]}${f.hurt?' · Injured':''}</summary>
     <p>${epithet(f)} · ${f.x} wins · ${f.free?'Free':'Under contract'} · ${f.condition}% gear${f.hurt?' · Injured for '+f.hurt+' days':''}</p>
-    <p>${classes[f.i][4]} · ${classes[f.i][5]}</p></details></section>`
+    <p>${f.novice?"Untrained":classes[f.i][4]} · ${f.novice?"Class unlocks at level 2":classes[f.i][5]}</p></details></section>`
 }

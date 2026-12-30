@@ -50,7 +50,7 @@ function simulate(f,bout,style,random=Math.random,previous={},forecast=false) {
     const target=foeName(name,pic)
     const subject=target[0].toUpperCase()+target.slice(1)
     // Save the Secutor's healing move until injured.
-    const skill=!cooldown && (f.i!==3 || hp<f.max)
+    const skill=!f.novice&&!cooldown && (f.i!==3 || hp<f.max)
     cooldown=skill ? 2 : Math.max(0,cooldown-1)
     const crit=random()*100 < critical(f)
     const power=(f.attack+Math.floor(random()*5))*stance.power

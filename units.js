@@ -256,7 +256,7 @@ unit(13,'Hidden potential','Assess a fighter for 15 gold. Identifying potential 
   panel:()=>forTeam((f,i)=>item(f.name,f.scouted?['','Steady','Gifted','Exceptional'][f.talent]+' · +'+f.talent+' attack per level after the first':'Undiscovered',btn(f.scouted?'Assessed':'Assess · 15','assess('+i+')','',f.scouted||s.gold<15),portrait(f.i)))
 })
 
-function connection(f,g){return [f.i,g.i].sort((a,b)=>a-b).join('-')}
+function connection(f,g){return [identity(f),identity(g)].sort().join('-')}
 function bond(j){
   const f=s.team[idx],g=s.team[j],k=connection(f,g)
   if(blocked(f,'train')||blocked(g,'train')||acted(f)||acted(g)||f===g||f.en<15||g.en<15)return
@@ -349,14 +349,14 @@ unit(18,'Expanded combat','Enter team relays or the five-beast gauntlet. Allies 
   },
   begin(b){
     for(const a of b.f.allies||[]){
-      const g=s.team.find(f=>f.i===a.i)
+      const g=s.team.find(f=>identity(f)===identity(a))
       startAction(g,'Team bout','Alert')
       g.en-=30;g.hp-=10
     }
   },
   finish(b){
     for(const a of b.f.allies||[]){
-      const g=s.team.find(f=>f.i===a.i)
+      const g=s.team.find(f=>identity(f)===identity(a))
       g.xp+=b.win?20:10
       mood(g,b.win?10:-10)
     }
@@ -783,7 +783,7 @@ unit(39,'Four-part days','Plan morning, afternoon, evening and night separately.
       s.fallen.push({name:f.name,label:'Fight',feeling:'Fallen',before:f.action.before,after:snapshot(f)})
     }
     for(const a of b.f.allies||[]){
-      const g=s.team.find(t=>t.i===a.i)
+      const g=s.team.find(t=>identity(t)===identity(a))
       g.feeling=b.win?'Proud':'Shaken'
     }
   }
@@ -798,3 +798,5 @@ unit(42,'Injury limits','Fractures require rest or care. Strains allow recreatio
 unit(43,'Arena rivals','Practice losers seek revenge. Dead opponents are replaced.',{page:'Ludus',refresh:rivalsToday,finish:enemyResult})
 
 unit(44,'Mercy','In tournaments and death matches the loser’s support determines their chance to live.',{page:'Ludus',})
+
+unit(45,'Daily recruits','Three recruits arrive each dawn. Their two strongest skill areas determine class options at level 2.',{page:'Ludus',init(){if(!s.candidates)recruits()},daily:recruits})

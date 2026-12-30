@@ -279,3 +279,42 @@ function enemyResult(b){
  }
 }
 
+
+
+function randomInt(n){return Math.floor(Math.random()*n)}
+function recruits(){
+ s.candidates=Array.from({length:3},(_,j)=>{
+   const i=(s.day*3+j)%11
+   const f=recruit(i)
+   const hp=82+randomInt(36)
+   return {...f,name:['Aulus','Remus','Maximus','Cassia','Tiber','Julian','Silva','Cato','Nero','Aquila','Rhea'][i],uid:'r'+s.day+'-'+j,novice:true,a:11+randomInt(7),d:1+randomInt(6),hp,max:hp,talent:1+randomInt(3)}
+ })
+}
+function prospects(){
+ return '<div class="stack">'+heading('Slave market','New recruits at dawn · Skills hidden until level 2',s.team.length+' / '+cap())+
+ s.candidates.map((f,i)=>f?item(f.name,'Recruit · '+metric('heart',f.hp)+metric('Arena',f.a)+metric('shield',f.d),btn(charge(price(75)),'sign('+i+')','',s.team.length>=cap()||s.gold<price(75)),portrait(f.i)):'').join('')+
+ (s.candidates.every(x=>!x)?'<p>Sold out until dawn.</p>':'')+(V<47?oldMarket().split('<div id="armory">').slice(1).map(t=>'<div id="armory">'+t).join(''):'')+'</div>'
+}
+function sign(i){
+ const f=s.candidates[i],cost=price(75)
+ if(!f||s.team.length>=cap())return
+ trade('Recruit?',f.name,'Level 1 · Choose a class after three wins.',-cost,()=>{
+   s.team.push(f);s.candidates[i]=null;s.gold-=cost;report(f.name+' joined the school.')
+ },'Recruit')
+}
+function pathsFor(f){
+ const skills=[[f.a+f.precision,[1,4,7,9,10]],[f.d*3+f.guard,[0,3,5,6]],[f.max/7,[2,8]]]
+ return skills.sort((a,b)=>b[0]-a[0]).slice(0,2).map(([,pool])=>pool[f.talent%pool.length])
+}
+function promote(i,j){
+ const f=s.team[i]
+ if(!f.novice||level(f)<2||!pathsFor(f).includes(j))return
+ f.i=j;delete f.novice;report(f.name+' became a '+classes[j][0])
+}
+function school(f,i){
+ if(!f.novice)return ''
+ if(level(f)<2)return '<p>Recruit · '+f.x+'/3 wins to specialize</p>'
+ return '<div class="stack"><small>Choose a class · Permanent</small>'+pathsFor(f).map(j=>btn(classes[j][0],'promote('+i+','+j+')')+'<p>'+classes[j][5]+'</p>').join('')+'</div>'
+}
+function profession(f){return f.novice?'Recruit':classes[f.i][0]}
+

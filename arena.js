@@ -26,7 +26,7 @@ function arenaPage() {
   return `<div class="stack">
     ${heading('Road to the Colosseum',s.fame>=150?'Rome awaits your champion.':s.fame+' / 150 fame to reach the final.',btn(icon('scroll')+' Fight records',"go('Records')"))}
     <section class="panel row wrap scout">${f?portrait(f.i)+'<div class="grow">'+select()+
-      '<div class="label stats">'+classes[f.i][0]+' · Level '+level(f)+' · '+statline(f)+'</div></div>':btn('Recruit a fighter',"go('Market')")}
+      '<div class="label stats">'+profession(f)+' · Level '+level(f)+' · '+statline(f)+'</div></div>':btn('Recruit a fighter',"go('Market')")}
       <p>Automatic bouts · 30 energy<br>On this card, only exhibitions guarantee survival.</p></section>
     <section class="panel schedule">${route.map(i=>{
       const b=bouts[i],locked=b.req>s.fame
@@ -44,11 +44,11 @@ function enter(i) {
   chosenStyle=f.style??0
   emit("scout",i)
   popup(b.city+' · '+b.type,`<div class="row preview">${portrait(f.i)}<div class="grow">
-    <small>${classes[f.i][0]} · Level ${level(f)}</small><h3>${f.name}</h3>
+    <small>${profession(f)} · Level ${level(f)}</small><h3>${f.name}</h3>
     <p>${V>=38?metric('heart',f.hp):f.hp+' HP · '}${statline(f)}</p></div></div>
     <div class="row preview">${portrait(b.pic,true)}<div class="grow"><small>Opponent</small><h3>${b.waves?b.waves.map(w=>w[0]).join(' · '):b.name}</h3>
     <p>${b.waves?b.waves.length+' waves without rest · ':''}${V>=38?metric('heart',b.hp)+metric('Arena',b.attack):b.hp+' HP · '+b.attack+' attack'}</p></div>${payout(i)}</div>
-    <details><summary>${classes[f.i][4]}</summary><p>${classes[f.i][5]} Skills recharge after two rounds.</p></details>
+    <details><summary>${f.novice?"Untrained":classes[f.i][4]}</summary><p>${f.novice?"Choose a skill at level 2":classes[f.i][5]} Skills recharge after two rounds.</p></details>
     <div><small>Fighting style</small><div class="row styles">${styles.map((st,j)=>btn(st.name,'chooseStyle('+i+','+j+')')).join('')}</div></div>
     <div id="forecast"></div>${snippets("options",i)}
     <div class="row spread wrap"><p class="${b.safe?'':'danger'}">${V>=44&&judged(i)?'The loser’s crowd share is their chance of mercy.':b.safe?'Defeat leaves you at 1 HP.':'Permanent death on defeat.'}</p>${btn(V>=40?'Schedule fight ':V>=38?'Begin fight '+metric('bolt',30):'Begin fight · 30 energy','begin('+i+')','primary')}</div>`)
@@ -236,7 +236,7 @@ function fightView(b) {
     <h2>${done?b.title:'Arena'}</h2></div>
     <div id="playback">${done&&s.running?btn('Continue','runOrders()','primary'):done?'<div class="row">'+btn('Records',"go('Records')")+btn('Arena',"go('Arena')")+btn('Ludus',"go('Ludus')",'primary')+'</div>':playback()}</div></div>
     <section class="stage">${art(-1,true)}
-      ${duelist('ally',f.i,f.name,classes[f.i][0]+' · Lvl '+level(f),e?.hp??f.hp,f.max)}
+      ${duelist('ally',f.i,f.name,profession(f)+' · Lvl '+level(f),e?.hp??f.hp,f.max)}
       <div class="versus">${icon('Arena')}<small id="round">Round ${e?.round||1}</small>
       <span id="call" class="${e?.side||''}">${done?b.title:e?.title||'Opening'}</span></div>
       ${duelist('rival',rival.pic,rival.name,bout.type,e?.enemy??b.start,bout.hp)}
@@ -245,7 +245,7 @@ function fightView(b) {
     ${done&&b.report?resultPanel(b):done?`<div class="summary row spread wrap"><p>${b.msg}</p><div class="label">${b.dealt} dealt · ${b.taken} taken${b.healed?' · '+b.healed+' healed':''} · ${b.rounds} rounds</div></div>`:''}
     <section class="panel log">
       <div class="row spread wrap logHead"><h2>${icon('scroll')} Combat log</h2>
-      <div class="label">${styles[b.style].name} · ${classes[f.i][4]}${snippets("live",b)} ${done?'':'<span id="live">'+(b.paused?'Paused':'Live')+'</span>'}</div></div>
+      <div class="label">${styles[b.style].name} · ${f.novice?"Untrained":classes[f.i][4]}${snippets("live",b)} ${done?'':'<span id="live">'+(b.paused?'Paused':'Live')+'</span>'}</div></div>
       <div id="events" tabindex="0" role="log" aria-label="Combat log">
         <div class="opening">${f.name} · ${V>=38?metric('Arena',f.attack)+metric('shield',f.armor)+metric('critical',critical(f)+'%'):f.attack+' attack · '+f.armor+' armor · '+critical(f)+'% critical'}</div>
         ${b.events.slice(0,b.cursor).map(logRow).join('')}
@@ -292,7 +292,7 @@ function makeReport(b,f){
   for(const id of s.badges.slice(before.badges))credit(milestones[id][0],'gold',15)
   const gold=s.gold-before.gold
   credit('Patron','gold',gold-lines.reduce((v,r)=>v+(r.k==='gold'?r.n:0),0))
-  const news=b.verdict?[b.verdict]:b.fate?[b.fate]:[]
+  const news=[b.verdict,b.fate].filter(Boolean)
   if(!alive)news.push(f.name+' fell in the arena')
   if(!b.win&&alive)news.push(f.name+' survived with 1 HP')
   if(level(f)>level(b.f))news.push('Level '+level(f)+' · +1 attack')
