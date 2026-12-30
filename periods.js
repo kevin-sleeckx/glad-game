@@ -9,19 +9,23 @@ if(V>=39){
   buildings[2][2]='Heal 17 more HP with Recovery and 12 more at dawn'
   buildings[3][2]='Recover 15 more energy at dawn'
 }
+function sourceSlot(){
+ try{if(V>=40&&localStorage.getItem('house-ash-39'+(practiceMode?'-practice':'')))return 39}catch{}
+ return 33
+}
 function previousSave(){
   try{
-    const old=JSON.parse(localStorage.getItem('house-ash-33'+(practiceMode?'-practice':'')))
+    const old=JSON.parse(localStorage.getItem('house-ash-'+sourceSlot()+(practiceMode?'-practice':'')))
     if(Array.isArray(old?.team)&&Number.isInteger(old.day))return old
   }catch{}
 }
 function offerCopy(){
   const old=previousSave()
   if(!old||s.battle)return
-  if(old.battle)return popup('Fight in progress','<p>Finish your V33 fight before copying this save.</p>'+btn('Versions','versions()'))
+  if(old.battle)return popup('Fight in progress','<p>Finish your previous fight before copying this save.</p>'+btn('Versions','versions()'))
   const slot=practiceMode?'practice':'campaign'
-  popup('Copy V33 '+slot+'?',`<p>Day ${old.day} · ${old.team.length} fighters · ${metric('gold',old.gold)}</p>
-    <p>Replace your V${V} ${slot} with this house and begin the morning of day ${old.day}. Your V33 save stays intact.</p>
+  popup('Copy V'+sourceSlot()+' '+slot+'?',`<p>Day ${old.day} · ${old.team.length} fighters · ${metric('gold',old.gold)}</p>
+    <p>Replace your V${V} ${slot} with this house on day ${old.day}. Your original save stays intact.</p>
     <div class="row spread">${btn('Cancel','settings()')+btn('Replace V'+V,'copySave()','primary')}</div>`)
 }
 function copySave(){
@@ -31,7 +35,7 @@ function copySave(){
   initUnits()
   contract()
   go('Ludus',0)
-  notify('V33 copied · Day '+s.day+' · Morning')
+  notify('Save copied · Day '+s.day+' · '+phaseName())
 }
 function acted(f){return V>=39&&!!(f?.action||f?.order)}
 function phaseName(){return periods[s.phase]}
@@ -111,7 +115,7 @@ function exercise(i){
   openPlan(i)
 }
 function taskCard(f,i){
-  if(f.order)return item(f.name,orderName(f.order),btn('Cancel','cancelOrder('+i+')'),portrait(f.i))
+  if(f.order)return item(f.name,orderName(f.order)+bars(f),btn('Cancel','cancelOrder('+i+')'),portrait(f.i))
   const done=acted(f),choice=planFor(f),card=done?f.action.label:activities[choice]
   const future={...f}
   if(!done&&choice!=='fight')activity(future,choice,true)
@@ -233,7 +237,7 @@ function bars(f,full=false){
 if(V>=41&&document.addEventListener)document.addEventListener('click',e=>{
  const svg=e.target.closest('svg[data-tip]')
  if(!svg)return
- e.preventDefault();e.stopPropagation()
+ if(!svg.closest('button')){e.preventDefault();e.stopPropagation()}
  const el=document.createElement('span')
  el.className='explain';el.textContent=svg.dataset.tip
  ;(modal.open?modal:document.body).append(el)

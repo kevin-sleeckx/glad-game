@@ -228,7 +228,7 @@ function header() {
   return '<header><div class="brand">'+icon('helmet')+'LUDUS</div>'+btn('V'+V+(practiceMode?' · Practice':' · Versions'),'versions()','version',battle)+
     [['sun','Day',s.day],['gold','Gold',s.gold],['fame','Fame',s.fame]].map(([k,t,n])=>'<div class="row">'+icon(k)+'<div><small>'+t+'</small>'+n+'</div></div>').join('')+
     btn(icon('moon')+' End day','night()','primary',battle)+'</header><div class="bar"><nav>'+
-    ['Ludus','Gladiators','Arena','Market','Upgrades',...(V>2?['Council']:[])].map(p=>btn(icon(p)+p,"go('"+p+"')",p===active?'active':'',battle)).join('')+'</nav></div>'
+    ['Ludus','Gladiators','Arena','Market','Upgrades',...(V>2?['Council']:[])].map(p=>btn(icon(p)+(V>=48?({Gladiators:'Roster',Upgrades:'Build'}[p]||p):p),"go('"+p+"')",p===active?'active':'',battle)).join('')+'</nav></div>'
 }
 function render(animate=false) {
   emit("refresh")
@@ -239,7 +239,7 @@ function render(animate=false) {
   app.innerHTML=header()+'<main class="'+(animate?'fade':'')+'">'+
     (storageOK?'':'<p class="danger">Browser storage unavailable. Progress lasts until you close this page.</p>')+
     (s.champ&&!s.battle?'<small class="gold">♛ Champions of Rome</small>':'')+
-    (s.battle?fightView(s.battle):s.running?fightView(s.records[0]):views[page]())+
+    (s.battle?fightView(s.battle):s.running&&s.records.length?fightView(s.records[0]):views[page]())+
     (s.battle||V>=38?'':'<footer>'+btn('New campaign','resetGame()','plain')+'</footer>')+'</main>'
   if($('events')) $('events').scrollTop=$('events').scrollHeight
 }
@@ -340,7 +340,7 @@ function settings(){
   pauseForHelp()
   popup('Options',`<div class="row">${btn(icon('help')+' Help · all icons','guide(true)')}</div>
     <label class="row spread option">Show corner help<input type="checkbox" ${shortcut?'checked':''} onchange="switchGuide(this.checked)"></label>
-    ${V>=39&&!s.battle&&previousSave()?btn('Copy V33 save','offerCopy()'):''}
+    ${V>=39&&!s.battle&&!s.running&&previousSave()?btn('Copy V'+sourceSlot()+' save','offerCopy()'):''}
     ${V>=49&&!s.running&&!s.battle?btn('Cheats','cheats()'):''}
     ${s.running&&!s.battle?'':s.battle?'<p>Fight paused. Close and tap Resume to continue.</p>':'<div class="row spread">'+btn('Versions','versions()')+btn('New campaign','resetGame()','plain')+'</div>'}`)
 }
@@ -357,7 +357,7 @@ function compactHeader(battle,active){
     <div class="wallet">${metric('sun',s.day)+(V>=39?'<span class="phaseCaption">'+phaseName()+'</span>':'')+metric('gold',s.gold)+metric('fame',s.fame)}</div>
     <button aria-label="Options" title="Options" onclick="settings()" class="plain">${icon('options')}</button>
     ${btn(V>=39?icon('rounds')+' Plan':icon('moon')+' End day','night()','primary',battle)}
-    </header><div class="bar"><nav>${['Ludus','Gladiators','Arena','Market',...(V>=47?['Armory']:[]),'Upgrades','Council'].map(p=>btn(icon(p)+p,"go('"+p+"')",p===active?'active':'',battle)).join('')}</nav></div>
+    </header><div class="bar"><nav>${['Ludus','Gladiators','Arena','Market',...(V>=47?['Armory']:[]),'Upgrades','Council'].map(p=>btn(icon(p)+(V>=48?({Gladiators:'Roster',Upgrades:'Build'}[p]||p):p),"go('"+p+"')",p===active?'active':'',battle)).join('')}</nav></div>
     <button id="quickHelp" aria-label="Icon guide" title="Icon guide" onclick="guide()" ${shortcut?'':'hidden'}>${icon('help')}</button>`
 }
 function gauges(f){
@@ -365,7 +365,7 @@ function gauges(f){
     ${metric(k,'')}<div class="meter"><div style="width:${100*v/max}%"></div></div><span>${v}/${max}</span></div>`).join('')
 }
 function compactFighter(f,i,ready){
-  if(V>=39)ready=restriction(f)|| (acted(f)?f.action.label:ready==='Ready'?f.feeling:ready)
+  if(V>=39)ready=restriction(f)|| (f.order?'Scheduled':acted(f)?f.action.label:ready==='Ready'?f.feeling:ready)
   return `<section class="fighter slim"><div class="face">${art(f.i)}</div><div class="info">
     <div class="row spread"><h3>${f.name}</h3><span class="tag ${ready==='Ready'?'':'warn'}">${ready}</span></div>
     <small>${profession(f)} · Lvl ${level(f)}</small>

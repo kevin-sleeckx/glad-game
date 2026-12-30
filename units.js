@@ -58,6 +58,7 @@ function council() {
 function report(message) {
   log('scroll',message)
   modal.close()
+  if(s.running)return
   render()
   notify(message)
 }
@@ -802,11 +803,11 @@ unit(41,'Vitals','Tap a symbol for help. Training progress fills every 30 XP.',{
 
 unit(42,'Injury limits','Fractures require rest or care. Strains allow recreation. Bruises still prevent fighting.',{page:'Ludus',})
 
-unit(43,'Arena rivals','Practice losers seek revenge. Dead opponents are replaced.',{page:'Ludus',refresh:rivalsToday,finish:enemyResult})
+unit(43,'Arena rivals','Practice losers seek revenge. Dead opponents are replaced.',{page:'Ludus',refresh(){rivalsToday()},finish(b){enemyResult(b)}})
 
 unit(44,'Mercy','In tournaments and death matches the loser’s support determines their chance to live.',{page:'Ludus',})
 
-unit(45,'Daily recruits','Three recruits arrive each dawn. Their two strongest skill areas determine class options at level 2.',{page:'Ludus',init(){if(!s.candidates)recruits()},daily:recruits})
+unit(45,'Daily recruits','Three recruits arrive each dawn. Their two strongest skill areas determine class options at level 2.',{page:'Ludus',init(){if(!s.candidates)recruits()},daily(){recruits()}})
 
 unit(46,'House rankings','Gladiators are ranked by victories, reputation and combat stats.',{page:'Ludus',})
 
@@ -816,7 +817,7 @@ unit(47,'Armory','Favorite one daily offer. Buy into storage and assign weapons 
  s.inventory=[]
  for(const f of s.team)for(const k of ['w','g'])if(f[k])s.inventory.push({i:stock.findIndex(a=>a[1]===k&&a[2]===f[k]),owner:identity(f),condition:f.condition??100})
  }
-},daily:restock,refresh:inventorySync,finish(b,f){for(const g of s.inventory)if(g.owner===identity(f))g.condition=Math.max(0,g.condition-20)}})
+},daily(){restock()},refresh(){inventorySync()},finish(b,f){for(const g of s.inventory)if(g.owner===identity(f))g.condition=Math.max(0,g.condition-20)}})
 
 unit(48,'House council','Select a council topic. Only fighter-specific tasks ask for a participant. Check Update in the header.',{page:'Ludus',})
 

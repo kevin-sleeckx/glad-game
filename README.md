@@ -6,8 +6,8 @@ Run a gladiator school in Capua. Train your fighters, scout opponents and work t
 
 Open `index.html` in a modern browser or serve the project locally. The version picker in the header switches between cumulative updates. Each numbered Git tag adds one system to the preceding version. The current build also contains the earlier rulesets and a shared launcher. V2 is the automatic-combat baseline.
 
-- For a normal campaign start with a tent and Marcus. Open `?v=39` to play the four-part day.
-- Choose Practice to start with three veterans, 1,800 gold and 155 fame. Try `?v=39&practice=1`.
+- For a normal campaign start with a tent and Marcus. Open `?v=49` to play the four-part day.
+- Choose Practice to start with three veterans, 1,800 gold and 155 fame. Try `?v=49&practice=1`.
 - Tap the version number to try a different release. **Council** groups house management, special bouts and records. In V38 and later, open **Options** for icon help or tap the question mark in the corner.
 - Progress is saved in browser storage by origin, version and mode. Switching slots never copies or deletes your current game. New campaign resets only the active slot. There is no account sync.
 - All wagers and purchases use fictional in-game gold. Team fights use supporting allies and successive opponents. Chariot races resolve as four scored laps.
@@ -16,7 +16,7 @@ Open `index.html` in a modern browser or serve the project locally. The version 
 
 Choose **Plan** to assign each fighter an activity for the current period. The preview shows the expected mood and stat changes. Rest is the default. Choose **Recover** to heal and shorten injuries, **Have fun** to raise morale and reduce unrest, or train strength, defense or endurance to develop a fighter. Drills cost 30 energy and award 5 XP.
 
-Choose **Fight** to pick an opponent. Starting a bout uses the period for the lead fighter and any supporting allies. Paired drills and chariot races also count immediately. Everyone else follows their orders when you finish the period. Review the results before planning the next one.
+Choose **Fight** to pick an opponent. Scheduling a bout uses the period for the lead fighter and any supporting allies. Paired drills and chariot races resolve after fights. Everyone else follows their orders when you finish the period. Review the results before planning the next one.
 
 At night, resolve any outstanding decision or debt crisis, return to **Plan** and finish the night. Bills, income, staff effects and overnight recovery apply once at dawn.
 
@@ -75,3 +75,20 @@ Requires Node.js 22+ and Python 3. No npm dependencies.
 - `python3 build.py` creates `../Ludus.html` for offline use. Run `python3 test_game.py` for the V2 campaign and `python3 test_mobile.py` for V39 interactions, saves and responsive layouts. The browser suites require Chromium and Playwright.
 
 The Worker serves the game at `/` and version information at `/health`. It stores no player state.
+
+## V40–V49
+
+Use the version number at the top to select a campaign or practice slot. Update checks the hosted version. Options can copy a V39 save from this browser into a newer slot with confirmation.
+
+| Version | Test |
+| --- | --- |
+| 40 | Schedule a bout and a drill. Advance the period, watch or skip, then continue to resolve the drill. |
+| 41 | Tap the resource symbols. Check the stat bars in Roster. |
+| 42 | Try training through a strain or fighting with a bruise. Recover before scheduling. |
+| 43 | Beat an exhibition rival and scout them again. Fallen enemies get replacements. |
+| 44 | The losing fighter’s support sets their survival chance in tournaments and death matches. |
+| 45 | Recruit from daily stock. Reach three wins to choose a class on the roster. |
+| 46 | Compare house rankings in Roster. |
+| 47 | Star a daily offer, buy equipment into storage and assign it from Armory. |
+| 48 | Choose council business by topic. Household decisions apply to the school. |
+| 49 | Open Options → Cheats to test resources, injuries, promotions or daily stock. Cheats save immediately. |

@@ -51,7 +51,7 @@ function enter(i) {
     <details><summary>${f.novice?"Untrained":classes[f.i][4]}</summary><p>${f.novice?"Choose a skill at level 2":classes[f.i][5]} Skills recharge after two rounds.</p></details>
     <div><small>Fighting style</small><div class="row styles">${styles.map((st,j)=>btn(st.name,'chooseStyle('+i+','+j+')')).join('')}</div></div>
     <div id="forecast"></div>${snippets("options",i)}
-    <div class="row spread wrap"><p class="${b.safe?'':'danger'}">${V>=44&&judged(i)?'The loser’s crowd share is their chance of mercy.':b.safe?'Defeat leaves you at 1 HP.':'Permanent death on defeat.'}</p>${btn(V>=40?'Schedule fight ':V>=38?'Begin fight '+metric('bolt',30):'Begin fight · 30 energy','begin('+i+')','primary')}</div>`)
+    <div class="row spread wrap"><p class="${b.safe?'':'danger'}">${V>=44&&judged(i)?'The loser’s crowd share is their chance of mercy.':b.safe?'Defeat leaves you at 1 HP.':'Permanent death on defeat.'}</p>${btn(V>=40?'Schedule fight '+metric('bolt',30):V>=38?'Begin fight '+metric('bolt',30):'Begin fight · 30 energy','begin('+i+')','primary')}</div>`)
   chooseStyle(i,chosenStyle)
 }
 function chooseStyle(i,j) {

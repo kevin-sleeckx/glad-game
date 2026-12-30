@@ -162,3 +162,19 @@ if(max>=39){
     s.champ&&s.team.length===1&&s.legacy.wins===11`))
   console.log('V39 campaign reached the Colosseum on day',runCampaign('s.day'))
 }
+if(max>=49){
+ games.clear()
+ const t=load(49,true)
+ for(const src of [
+ "enter(0);begin(0);!s.battle&&s.team[0].en===100&&s.team[0].order.bout===0",
+ "setTask(1,'strength');go('Ludus');openPlan();endPeriod();skip();s.running&&s.team[1].a===23",
+ "runOrders();s.phase===1&&s.team[1].a===24&&s.foes[0].grudge===3",
+ "cheat(4);!readyFor(s.team[0],'fight')&&!readyFor(s.team[0],'strength')",
+ "cheat(2);sign(0);confirmTrade();cheat(3);const newGuy=s.team[3];promote(3,pathsFor(newGuy)[0]);!newGuy.novice",
+ "pin(s.stock[0]);restock();s.stock[0]===s.pin",
+ "purchaseGear(0);confirmTrade();const n=s.inventory.length-1;assignGear(n,3);newGuy.w===3",
+ "assignGear(n,1);!newGuy.w&&s.team[1].w===3",
+ "go('Armory');idx=0;race(0);!s.race",
+ "endPeriod();s.race.laps.length===4"
+ ])assert.ok(t(src),src)
+}
