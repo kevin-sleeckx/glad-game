@@ -212,3 +212,24 @@ unit(11,'Evolving ludus','Build two upgrades per stage. Return to Ludus to see y
   page:'Upgrades',
   home:()=>s.built.length===8?'<p>Imperial estate complete.</p>':'<p>Next estate appearance in '+(2-s.built.length%2)+' upgrades.</p>'
 })
+
+function feast(){
+  if(s.gold<20)return
+  s.gold-=20;s.unrest=Math.max(0,s.unrest-35)
+  report('A feast calms the barracks.')
+}
+unit(12,'Rebellions','Repeated drills raise unrest. At 100, a revolt costs up to 60 gold and drains energy. Guards and rest reduce it.',{
+  init(){s.unrest??=0},
+  drill(f){if(!f.free)s.unrest=Math.min(100,s.unrest+18)},
+  daily(){
+    if(s.unrest>=100){
+      const lost=Math.min(s.gold,60)
+      s.gold-=lost
+      for(const f of s.team)if(!f.free) f.en=0
+      s.unrest=35
+      log('Arena','Barracks revolt! Lost '+lost+' gold. Unfree fighters refuse to work today.')
+    }else s.unrest=Math.max(0,s.unrest-(employed(4)?22:8))
+  },
+  home:()=>s.unrest>=50?item('Unrest · '+s.unrest+' / 100','Risk of revolt',btn('Council','openUnit(12)')):'',
+  panel:()=>item('Barracks',meter('Unrest',s.unrest,100,'#cb6243')+'Free fighters train without unrest.',btn('Feast · 20','feast()','',s.gold<20||!s.unrest))
+})
