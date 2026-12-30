@@ -60,9 +60,9 @@ function forTeam(cb) {
 function addBout(b) {
   return bouts.push({...b,req:0,safe:true})-1
 }
-function scoutButton(i,label='Scout',blocked=false) {
+function scoutButton(i,label='Scout',disabled=false) {
   const f=s.team[idx]
-  return btn(!f?'Recruit first':blocked(f)?'Injured':acted(f)?'Busy':f.en<30?'Rest first':label,'enter('+i+')','',!f||blocked(f)||acted(f)||f.en<30||blocked)
+  return btn(!f?'Recruit first':blocked(f)?'Injured':acted(f)?'Busy':f.en<30?'Rest first':label,'enter('+i+')','',!f||blocked(f)||acted(f)||f.en<30||disabled)
 }
 function newVersion() {
   const next=V<releases.length-1?'<a href="?v='+(V+1)+(practiceMode?'&practice=1':'')+'">Next · V'+(V+1)+'</a>':''
