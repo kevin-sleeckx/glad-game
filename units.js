@@ -795,4 +795,4 @@ unit(41,'Vitals','Tap a symbol for help. Training progress fills every 30 XP.',{
 
 unit(42,'Injury limits','Fractures require rest or care. Strains allow recreation. Bruises still prevent fighting.',{page:'Ludus',})
 
-unit(43,'Arena rivals','Practice losers seek revenge. Dead opponents are replaced.',{page:'Ludus',refresh:rivalsToday,finish:enemyResult})
+unit(43,'Arena rivals','Practice losers seek revenge. Dead opponents are replaced.',{page:'Ludus',refresh(){rivalsToday()},finish(b){enemyResult(b)}})
